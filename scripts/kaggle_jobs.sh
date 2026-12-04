@@ -396,7 +396,9 @@ PY2
   lab2_teacher)
     # E5a (inference only, ~1.5 h on 2 T4): teacher accuracy on val with p = 0 / 0.5 / 1 of the demonstrations
     # swapped for another question's. Tests the "optimality" condition of the In-Context Assumption (Sec. 3.2).
-    for m in "$M3" "$M7"; do
+    # TEACHER_MODELS="3B" keeps only the 3B teacher (~45 min) when the GPU quota is short.
+    tm="$M3 $M7"; [ "${TEACHER_MODELS:-}" = 3B ] && tm="$M3"
+    for m in $tm; do
       for p in 0 0.5 1; do
         n="lab2-teacher-$(short $m)-science-noise$p"
         skip_done "$n" eval_new "$m" science base val "" --with_demo --demo_noise "$p" --lab lab2 --run_name "$n"
@@ -410,5 +412,10 @@ PY2
     # E5b (Limitation 2, In-Context Assumption): SDFT and SFT when half / all of the demonstrations belong to
     # another question. p = 0 comes from lab2_e4.
     lab2_two_gpus "sdft:forward:1 sft:forward:1" "sdft:forward:0.5 sft:forward:0.5" ;;
+  lab2_pair)
+    # Short-quota variant: any two chains of method:kl:noise items, one per GPU, without prior
+    # capabilities unless PRIOR=1. Example (Limitation 1 only, ~4 h):
+    #   bash scripts/kaggle_jobs.sh lab2_pair "sdft:forward:0" "sdft:reverse:0"
+    export PRIOR=${PRIOR:-0}; lab2_two_gpus "${2:?items for GPU 0}" "${3:?items for GPU 1}" ;;
   *) echo "unknown job: $job"; exit 1 ;;
 esac

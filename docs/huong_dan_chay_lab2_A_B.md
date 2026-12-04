@@ -13,6 +13,30 @@ Nếu một tài khoản đã cạn quota GPU trong tuần, xem góc phải tran
 
 ---
 
+## Khi quota GPU không đủ (cập nhật 04/12, 23:50)
+
+Tài khoản A chỉ còn **1 giờ** GPU trong tuần. Quota tính theo **giờ phiên có bật GPU**, kể cả lúc GPU ngồi chờ, nên **tắt phiên ngay** khi không chạy gì: góc phải trên → **Stop session**.
+
+Vì vậy A **chỉ chạy `lab2_smoke`**, khoảng 25 phút, rồi tắt phiên. Các job dài chuyển sang tài khoản còn quota, dùng **bản rút gọn** bên dưới. Bản rút gọn bỏ phần prior; nếu cần, các run SFT p=0 lấy lại từ Lab 1 (3B SFT 34,7 %, cùng cấu hình).
+
+| Ưu tiên | Kiểm chứng | Ô 3 | Thời gian |
+|---|---|---|---|
+| **1** | Hạn chế 1: forward vs reverse KL | `!bash scripts/kaggle_jobs.sh lab2_pair "sdft:forward:0" "sdft:reverse:0"` | ~4 giờ |
+| **2** | Hạn chế 2: demo bị tráo, rồi teacher 3B | xem ô bên dưới | ~5 giờ |
+
+Ô 3 cho ưu tiên 2: SDFT p=1 trên GPU0; SFT p=1 rồi SFT p=0,5 trên GPU1; sau đó teacher 3B với p = 0 / 0,5 / 1.
+
+```python
+!bash scripts/kaggle_jobs.sh lab2_pair "sdft:forward:1" "sft:forward:1 sft:forward:0.5"
+!TEACHER_MODELS=3B bash scripts/kaggle_jobs.sh lab2_teacher
+```
+
+- Một tài khoản còn **≥ 10 giờ**: chạy cả hai ưu tiên, mỗi ưu tiên một notebook, lần lượt.
+- Hai tài khoản mỗi bên còn **≥ 5–6 giờ**: mỗi tài khoản chạy một ưu tiên, song song.
+- Còn quota dư thì chạy bản đầy đủ (`lab2_e4`, `lab2_e5`, `lab2_teacher`) như các phần dưới.
+
+---
+
 ## Phần chung: tạo một notebook (làm lại y hệt cho mỗi job)
 
 ### 1. Tạo notebook
@@ -41,6 +65,7 @@ wandb.login(key=os.environ["WANDB_API_KEY"], verify=True)
 **Ô 2**: lấy code Lab 2. Chú ý `-b feat/lab2`: code Lab 2 nằm trên nhánh này, chưa có trên `main`.
 
 ```python
+%cd /kaggle/working
 !rm -rf /kaggle/working/distillation_enables_continual_learning_hcmus
 !git clone --depth 1 -b feat/lab2 https://github.com/24122040-kin/distillation_enables_continual_learning_hcmus.git /kaggle/working/distillation_enables_continual_learning_hcmus
 %cd /kaggle/working/distillation_enables_continual_learning_hcmus

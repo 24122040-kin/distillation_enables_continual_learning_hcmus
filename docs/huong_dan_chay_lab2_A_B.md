@@ -62,6 +62,7 @@ Nếu quota của B cũng thiếu, Hạn chế 2 chạy **bản rút gọn** (~5
 **Ô 1**: đăng nhập W&B
 
 ```python
+%cd /kaggle/working
 import os, wandb
 from kaggle_secrets import UserSecretsClient
 os.environ["WANDB_API_KEY"] = UserSecretsClient().get_secret("WANDB_API_KEY")

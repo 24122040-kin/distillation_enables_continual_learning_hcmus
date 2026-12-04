@@ -155,6 +155,7 @@ def sdft_example_loss(
     response: List[int],
     student_params: List[torch.nn.Parameter],
     args: argparse.Namespace,
+    stats: Optional[Dict[str, float]] = None,
 ) -> Optional[torch.Tensor]:
     """KL loss of one on-policy rollout (Algorithm 1, lines 8-12 and 16).
 
@@ -172,6 +173,10 @@ def sdft_example_loss(
         Trainable student parameters.
     args : argparse.Namespace
         Needs ``artifact_mask_tokens`` and ``kl_mode``.
+    stats : dict, optional
+        If given, receives ``kl_forward`` and ``kl_reverse`` of this rollout (the trained
+        direction and, without gradient, the other one), so a run can show what happens to
+        the objective of the theory (reverse KL, Eq. 1) while it trains on another one.
 
     Returns
     -------
@@ -205,7 +210,14 @@ def sdft_example_loss(
 
     mask = torch.ones(n, device=device)
     mask[: args.artifact_mask_tokens] = 0.0
-    return compute_analytic_kl_loss(s_logits, t_logits, mask, args.kl_mode, getattr(args, "kl_chunk", 128))
+    chunk = getattr(args, "kl_chunk", 128)
+    loss = compute_analytic_kl_loss(s_logits, t_logits, mask, args.kl_mode, chunk)
+    if stats is not None:
+        other = "reverse" if args.kl_mode == "forward" else "forward"
+        with torch.no_grad():
+            stats[f"kl_{other}"] = compute_analytic_kl_loss(s_logits.detach(), t_logits, mask, other, chunk).item()
+        stats[f"kl_{args.kl_mode}"] = loss.item()
+    return loss
 
 
 # --------------------------------------------------------------------------- #
@@ -284,7 +296,8 @@ def run_dir_name(args: argparse.Namespace) -> str:
     """Deterministic output directory name for a configuration."""
     model = args.model_name.split("/")[-1]
     n = args.max_train if args.max_train else "all"
-    return f"sdft_{args.task}_{model}_n{n}_ema{args.ema_alpha}_{args.kl_mode}_s{args.seed}"
+    noise = f"_noise{args.demo_noise:g}" if getattr(args, "demo_noise", 0.0) > 0 else ""
+    return f"sdft_{args.task}_{model}_n{n}_ema{args.ema_alpha}_{args.kl_mode}{noise}_s{args.seed}"
 
 
 # --------------------------------------------------------------------------- #
@@ -306,7 +319,7 @@ def train_sdft(args: argparse.Namespace) -> None:
 
     train, _, _ = get_dataset(
         args.task, max_train=args.max_train, data_seed=args.data_seed,
-        source=args.data_source, hf_dataset=args.hf_dataset,
+        source=args.data_source, hf_dataset=args.hf_dataset, demo_noise=args.demo_noise,
     )
     model, tokenizer = load_model_and_tokenizer(args.model_name, args.quant_bits, for_training=True)
     lora = LoraConfig(
@@ -335,9 +348,11 @@ def train_sdft(args: argparse.Namespace) -> None:
         project=os.environ.get("WANDB_PROJECT", "sdft-continual-learning"),
         id=wandb_id, resume="allow", name=args.run_name or run_dir_name(args),
         config={**vars(args), "n_train": len(train), "total_steps": total_steps,
+                "n_demo_corrupted": sum(bool(ex.get("demo_corrupted")) for ex in train),
                 "data_source_resolved": resolve_source(args.data_source, args.hf_dataset),
                 "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"},
-        tags=["lab1", "sdft", args.task, args.model_name.split("/")[-1]] + args.tags,
+        tags=[args.lab, "sdft", args.task, args.model_name.split("/")[-1], f"kl-{args.kl_mode}"]
+        + ([f"noise-{args.demo_noise:g}"] if args.demo_noise > 0 else []) + args.tags,
     )
 
     session_start = time.time()
@@ -350,6 +365,7 @@ def train_sdft(args: argparse.Namespace) -> None:
             t0 = time.time()
             batch = [train[i] for i in order[step * args.batch_size:(step + 1) * args.batch_size]]
             losses, lengths, truncs, skipped, gen_s, train_s = [], [], 0, 0, 0.0, 0.0
+            kl_both = {"kl_forward": [], "kl_reverse": []}
             optimizer.zero_grad(set_to_none=True)
             for g in range(0, len(batch), args.gen_batch_size):
                 chunk = batch[g:g + args.gen_batch_size]
@@ -364,7 +380,10 @@ def train_sdft(args: argparse.Namespace) -> None:
                 gen_s += time.time() - tg
                 tt = time.time()
                 for ex, prompt, ro in zip(chunk, prompts, rollouts):
-                    loss = sdft_example_loss(model, tokenizer, ex, prompt, ro["ids"], student_params, args)
+                    st = {} if args.log_both_kl else None
+                    loss = sdft_example_loss(model, tokenizer, ex, prompt, ro["ids"], student_params, args, st)
+                    for key, val in (st or {}).items():
+                        kl_both[key].append(val)
                     lengths.append(len(ro["ids"]))
                     truncs += int(ro["truncated"])
                     if loss is None:
@@ -394,6 +413,7 @@ def train_sdft(args: argparse.Namespace) -> None:
                 "time/train_sec": train_s,
                 "time/elapsed_h": state["elapsed_h"],
                 "epoch": epoch + (step + 1) / steps_per_epoch,
+                **{f"train/{k}": float(np.mean(v)) for k, v in kl_both.items() if v},
             }, step=state["global_step"])
             print(f"[ep {epoch + 1} step {step + 1}/{steps_per_epoch}] kl={np.mean(losses) if losses else float('nan'):.4f} "
                   f"len={np.mean(lengths):.0f} gen={gen_s:.0f}s train={train_s:.0f}s", flush=True)
@@ -436,6 +456,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max_grad_norm", type=float, default=1.0)
     p.add_argument("--ema_alpha", type=float, default=0.01)
     p.add_argument("--kl_mode", default="forward", choices=["forward", "reverse"])
+    p.add_argument("--log_both_kl", action="store_true",
+                   help="Also log the KL direction that is not trained (no gradient; Lab 2, E4)")
+    p.add_argument("--demo_noise", type=float, default=0.0,
+                   help="Fraction of demonstrations swapped for another question's (Lab 2, E5)")
+    p.add_argument("--lab", default="lab1", help="W&B tag that separates the two labs")
     p.add_argument("--max_new_tokens", type=int, default=1024)
     p.add_argument("--temperature", type=float, default=1.0)
     p.add_argument("--top_p", type=float, default=1.0)

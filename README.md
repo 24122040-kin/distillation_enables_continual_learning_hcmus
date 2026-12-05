@@ -6,10 +6,6 @@ re-implementation of **Self-Distillation Fine-Tuning (SDFT)** from
 
 - Plan, scope, compute estimates and deviation list: [`docs/reproduction_plan.md`](docs/reproduction_plan.md)
 - Slide-deck outline: [`docs/slide_outline.md`](docs/slide_outline.md)
-- Kaggle runbook, person 2 (Vietnamese): [`docs/huong_dan_nguoi_2.md`](docs/huong_dan_nguoi_2.md)
-- Kaggle runbook, account A / Kin (Vietnamese): [`docs/huong_dan_tai_khoan_A.md`](docs/huong_dan_tai_khoan_A.md)
-- Hugging Face dataset guide (Vietnamese): [`docs/huong_dan_data_huggingface.md`](docs/huong_dan_data_huggingface.md)
-- What to collect when a Kaggle job fails (Vietnamese): [`docs/thu_thap_log_loi.md`](docs/thu_thap_log_loi.md)
 
 ---
 
@@ -140,8 +136,8 @@ all tables, including paired McNemar / bootstrap tests.
 
 ### Lab 2 (critique experiments, W&B tag `lab2`)
 
-Run on Qwen2.5-3B Science with the Lab 1 configuration, one knob changed per run; how to run them and how to read
-them: `docs/huong_dan_lab2.md`.
+Run on Qwen2.5-3B Science with the Lab 1 configuration, one knob changed per run (executed via `scripts/kaggle_jobs.sh`).
+Key W&B runs (`tag: lab2`): H1 `b370e53e` (forward train), `g1rxc0jw` (forward test), `87ae4d41` (reverse train), `4bch67na` (reverse test); H2 E5 `cpvg8qfb`, `xnb1z737`, `miudyf4l`, `jdc0dd21`; Teacher `updnkb12`, `cqngtgr1`, `mf4hx33f`, `qikxtgk6`, `jjcn1aq5`, `ug8xrtnu`.
 
 | Job | Limitation tested | Knob |
 |---|---|---|

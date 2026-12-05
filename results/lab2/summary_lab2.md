@@ -2,19 +2,19 @@
 
 ## Files found
 
-- `sdft_forward_0`: 35.1 %, n = 507, `results/lab2/a-lab2-pair/lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_s42-epoch1.json`
-- `sdft_reverse_0`: 39.1 %, n = 507, `results/lab2/a-lab2-pair/lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_reverse_s42-epoch1.json`
-- `sdft_forward_0.5`: 33.7 %, n = 507, `results/lab2/lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise0.5_s42-epoch1.json`
-- `sdft_forward_1`: 32.7 %, n = 507, `results/lab2/lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise1_s42-epoch1.json`
+- `sdft_forward_0`: 35.1 %, n = 507, `results/lab2\a-lab2-pair\lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_s42-epoch1.json`
+- `sdft_reverse_0`: 39.1 %, n = 507, `results/lab2\a-lab2-pair\lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_reverse_s42-epoch1.json`
+- `sdft_forward_0.5`: 33.7 %, n = 507, `results/lab2\lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise0.5_s42-epoch1.json`
+- `sdft_forward_1`: 32.7 %, n = 507, `results/lab2\lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise1_s42-epoch1.json`
 - `sft_0`: missing
-- `teacher3B_0`: missing
-- `teacher7B_0`: missing
-- `sft_0.5`: 32.7 %, n = 507, `results/lab2/lab2-test-sft_science_Qwen2.5-3B-Instruct_n352_noise0.5_s42-epoch1.json`
-- `teacher3B_0.5`: missing
-- `teacher7B_0.5`: missing
-- `sft_1`: 25.0 %, n = 507, `results/lab2/lab2-test-sft_science_Qwen2.5-3B-Instruct_n352_noise1_s42-epoch1.json`
-- `teacher3B_1`: missing
-- `teacher7B_1`: missing
+- `teacher3B_0`: 88.8 %, n = 134, `results/lab2\lab2-teacher-Qwen2.5-3B-Instruct-science-noise0.json`
+- `teacher7B_0`: 90.3 %, n = 134, `results/lab2\lab2-teacher-Qwen2.5-7B-Instruct-science-noise0.json`
+- `sft_0.5`: 32.7 %, n = 507, `results/lab2\lab2-test-sft_science_Qwen2.5-3B-Instruct_n352_noise0.5_s42-epoch1.json`
+- `teacher3B_0.5`: 59.0 %, n = 134, `results/lab2\lab2-teacher-Qwen2.5-3B-Instruct-science-noise0.5.json`
+- `teacher7B_0.5`: 59.0 %, n = 134, `results/lab2\lab2-teacher-Qwen2.5-7B-Instruct-science-noise0.5.json`
+- `sft_1`: 25.0 %, n = 507, `results/lab2\lab2-test-sft_science_Qwen2.5-3B-Instruct_n352_noise1_s42-epoch1.json`
+- `teacher3B_1`: 35.1 %, n = 134, `results/lab2\lab2-teacher-Qwen2.5-3B-Instruct-science-noise1.json`
+- `teacher7B_1`: 32.1 %, n = 134, `results/lab2\lab2-teacher-Qwen2.5-7B-Instruct-science-noise1.json`
 - `lab1_sft`: 34.7 %, n = 507, `results/b-tool2/test-sft_science_Qwen2.5-3B-Instruct_n352_s42-epoch1.json`
 - `lab1_sdft`: 37.3 %, n = 507, `results/b-tool2/test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_s42-epoch1.json`
 
@@ -33,11 +33,22 @@ Kết quả: reverse − forward = +3.9 pp (p = 0.10); chạy lại forward cùn
 
 | p (demo bị tráo) | Teacher 3B | Teacher 7B | SFT | SDFT |
 |---|---|---|---|---|
-| 0 | 89.6 | 92.5 | 34.7 | 37.3 |
-| 0.5 | chờ chạy | chờ chạy | 32.7 | 33.7 |
-| 1 | chờ chạy | chờ chạy | 25.0 | 32.7 |
+| 0 | 88.8 | 90.3 | 34.7 | 37.3 |
+| 0.5 | 59.0 | 59.0 | 32.7 | 33.7 |
+| 1 | 35.1 | 32.1 | 25.0 | 32.7 |
 
 Kết quả: SDFT giảm theo teacher (37.3 → 33.7 → 32.7; −4.5 pp, p = 0.08). Dự đoán “SDFT − SFT co lại” **bị bác**: SFT học thẳng demo sai nên tụt mạnh hơn (25.0, dưới base 27.8), khoảng cách **+7.7 pp** (p = 0.006). Tráo demo hỏng cả teacher lẫn nhãn SFT; cần thêm thí nghiệm teacher yếu, demo đúng.
+
+## Teacher accuracy split by clean / swapped demonstration (val)
+
+| Teacher, p | acc | acc_clean | acc_corrupted | n_corrupted / n |
+|---|---|---|---|---|
+| teacher3B_0 | 88.8 | — | — | 0 / 134 |
+| teacher7B_0 | 90.3 | — | — | 0 / 134 |
+| teacher3B_0.5 | 59.0 | 88.1 | 29.9 | 67 / 134 |
+| teacher7B_0.5 | 59.0 | 91.0 | 26.9 | 67 / 134 |
+| teacher3B_1 | 35.1 | — | 35.1 | 134 / 134 |
+| teacher7B_1 | 32.1 | — | 32.1 | 134 / 134 |
 
 ## Paired tests on the 507 test questions (B − A)
 
@@ -54,5 +65,5 @@ Kết quả: SDFT giảm theo teacher (37.3 → 33.7 → 32.7; −4.5 pp, p = 0.
 
 ## KL curves (W&B)
 
-- SDFT reverse (from the chain log): KL_fwd chờ chạy, KL_rev 0.19→0.11 (22 steps)
 - SDFT forward (from the chain log): KL_fwd 0.20→0.11, KL_rev chờ chạy (22 steps)
+- SDFT reverse (from the chain log): KL_fwd chờ chạy, KL_rev 0.19→0.11 (22 steps)

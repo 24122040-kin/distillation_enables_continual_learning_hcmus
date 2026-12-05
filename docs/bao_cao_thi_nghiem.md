@@ -1,11 +1,11 @@
 # Báo cáo thí nghiệm của nhóm 4: SDFT, từ Lab 1 đến Lab 2
 
-*Cập nhật 04/12/2026. Mọi con số ở đây lấy từ `results/` (một file JSON cho mỗi lần đánh giá, có đủ từng câu trả lời) và từ W&B project `sdft-continual-learning`.*
+*Cập nhật 05/12/2026, sau khi có kết quả Lab 2 cho Hạn chế 1. Mọi con số ở đây lấy từ `results/` (một file JSON cho mỗi lần đánh giá, có đủ từng câu trả lời) và từ W&B project `sdft-continual-learning`.*
 
 Tài liệu này dùng để đọc hiểu trước khi bảo vệ poster. Tài liệu gồm 4 phần:
 
 1. Đề bài poster yêu cầu những gì.
-2. Lab 2 đang ở đâu.
+2. Lab 2: tiến độ và kết quả.
 3. Nhóm đã chạy những thí nghiệm nào, ra số gì, và đọc số đó thế nào.
 4. Những câu thầy có thể hỏi, cùng câu trả lời trung thực.
 
@@ -51,44 +51,75 @@ Nếu muốn poster cân bằng hơn, có thể nói rõ hơn kết quả tái h
 |---|---|
 | 3 điểm mạnh có bằng chứng | ✅ S1, S2, S3, mỗi điểm có số và run W&B |
 | 2 hạn chế lý thuyết | ✅ H1 (lý thuyết reverse KL ≠ thực tế forward KL), H2 (SDFT bị chặn bởi chất lượng teacher) |
-| Mỗi hạn chế có bằng chứng thực nghiệm | ⚠️ **Chưa đủ.** H1 mới có một minh hoạ số chạy trên CPU (không phải LLM). H2 có bằng chứng quan sát từ Lab 1 nhưng chưa có thí nghiệm có kiểm soát. Các ô Lab 2 đều đang ghi "chờ chạy" |
+| Mỗi hạn chế có bằng chứng thực nghiệm | H1: ✅ **đã có** thí nghiệm trên LLM (mục 2.2). H2: ⏳ có bằng chứng quan sát từ Lab 1; thí nghiệm có kiểm soát (`lab2_teacher`, `lab2_e5`) đang chạy |
 | 2 hướng phát triển gắn với 2 hạn chế | ✅ Hướng 1 ← H1, Hướng 2 ← H2 |
-| Số của nhóm có run W&B | ✅ cho Lab 1; ❌ Lab 2 chưa có run nào |
+| Số của nhóm có run W&B | ✅ Lab 1; ✅ Lab 2 phần H1 (tag `lab2`); ⏳ Lab 2 phần H2 |
 
-**Đây là chỗ yếu nhất hiện nay.** Đề bài yêu cầu điểm yếu trở thành *"measurable facts"*, nên cần chạy Lab 2 trước khi bảo vệ.
+Việc còn lại: điền số H2 khi hai job đang chạy xong, và điền 2 ô KL của bảng H1 khi có file CSV xuất từ W&B.
 
 ---
 
-## 2. Lab 2 đang ở đâu
+## 2. Lab 2: tiến độ và kết quả
 
-**Tóm lại: code đã viết xong và đã kiểm tra trên máy, nhưng chưa có thí nghiệm nào chạy.**
+### 2.1 Tiến độ (05/12)
 
-| Hạng mục | Trạng thái |
-|---|---|
-| Code (`src/demo_noise.py`, các cờ `--kl_mode`, `--log_both_kl`, `--demo_noise` trong trainer/evaluate, các job `lab2_*` trong `scripts/kaggle_jobs.sh`, `tests/test_lab2.py`) | Viết xong, **chưa commit, chưa push** lên GitHub |
-| Unit test `tests/test_lab2.py` | Chạy trên máy ngày 04/12: **6 passed, 2 skipped** (2 test cần thư viện GPU nên bị bỏ qua khi chạy local) |
-| Chạy trên Kaggle | **Chưa.** Notebook Kaggle `git clone` repo từ GitHub, mà GitHub chưa có code Lab 2, nên không thể đã chạy |
-| Kết quả trong `results/` | Không có file `lab2-*` nào |
+Tất cả chạy trên Qwen2.5-3B, task Science, đúng cấu hình run 3B của Lab 1. **Mỗi run chỉ khác run sinh đôi ở Lab 1 đúng một nút vặn.** Code nằm trên nhánh `feat/lab2`. Unit test `tests/test_lab2.py`: 6 passed, 2 skipped. Run kiểm tra `lab2_smoke` chạy đạt trong đêm 04/12.
 
-### 2.1 Ba thí nghiệm đã thiết kế
-
-Tất cả chạy trên Qwen2.5-3B, task Science, đúng cấu hình run 3B của Lab 1, và **mỗi run chỉ đổi một nút vặn** (chi tiết trong `docs/huong_dan_lab2.md`).
-
-| Job | Kiểm chứng | Cách làm | Thời gian ước tính |
+| Job | Kiểm chứng | Nội dung | Trạng thái |
 |---|---|---|---|
-| `lab2_smoke` | Code chạy được | Run rất nhỏ (16 mẫu, 128 token) | ~20–30 phút |
-| `lab2_e4` | **H1** | SDFT `--kl_mode forward` vs `--kl_mode reverse`, mỗi run ghi **cả hai** chiều KL; thêm SFT; có đánh giá prior | ~7 giờ (2 × T4) |
-| `lab2_teacher` | **H2, bước 1** | Độ chính xác teacher (3B và 7B) khi tráo tỉ lệ p = 0 / 0,5 / 1 demo sang demo của câu khác | ~1,5 giờ |
-| `lab2_e5` | **H2, bước 2** | SDFT và SFT với p = 0,5 và p = 1 | ~5–6 giờ (2 × T4) |
+| `lab2_pair "sdft:forward:0" "sdft:reverse:0"` | **H1** | SDFT train bằng forward KL và bằng reverse KL; mỗi run ghi **cả hai** chiều KL | ✅ Xong. Kết quả ở mục 2.2 |
+| `lab2_teacher` | **H2, bước 1** | Độ chính xác teacher (3B và 7B) khi tráo tỉ lệ p = 0 / 0,5 / 1 demo sang demo của câu khác | ⏳ Đang chạy (tài khoản A) |
+| `lab2_e5` | **H2, bước 2** | SDFT và SFT với p = 0,5 và p = 1 | ⏳ Đang chạy (tài khoản B), dự kiến xong ~17:30–18:00 |
 
-### 2.2 Để Lab 2 chạy được
+Do quota GPU, phần H1 chạy **bản rút gọn** `lab2_pair` thay cho `lab2_e4`, nên không có số prior và không có run SFT mới. Số SFT dùng lại từ Lab 1 (3B, 34,7 %, cùng cấu hình). Số liệu nằm ở `results/lab2/`, và `results/lab2/summary_lab2.md` được sinh lại bằng lệnh `python scripts/lab2_results.py`.
 
-1. Commit và push code Lab 2 lên `main`.
-2. Chạy `lab2_smoke` trước để chắc code chạy.
-3. Chạy song song `lab2_e4` (tài khoản A) và `lab2_e5` (tài khoản B), sau đó chạy `lab2_teacher`.
-4. Tải output về `results/lab2/`, rồi điền số vào poster.
+### 2.2 Kết quả Hạn chế 1: forward KL hay reverse KL
 
-Tổng thời gian khoảng một ngày nếu dùng 2 tài khoản Kaggle song song.
+**Câu hỏi.** §3.1 chứng minh "SDFT ≡ Inverse RL" cho **reverse KL**, nhưng mọi kết quả của paper chạy bằng **forward KL**. Nếu đổi sang đúng mục tiêu mà lý thuyết mô tả thì kết quả có đổi không, và quá trình train có khác không?
+
+**Độ chính xác trên tập test** (507 câu, cùng 352 mẫu train, seed 42, 1 epoch = 22 bước):
+
+| Run | Acc test | Bị cắt | W&B train / test |
+|---|---|---|---|
+| SDFT forward (Lab 1) | 37,3 % | — | `a0d9b8f7` |
+| **SDFT forward (Lab 2)** | **35,1 %** | 0,6 % | `b370e53e` / `g1rxc0jw` |
+| **SDFT reverse (Lab 2)** | **39,1 %** | 0,8 % | `87ae4d41` / `4bch67na` |
+| SFT (Lab 1) | 34,7 % | — | `0oxz9j4b` |
+
+**Kiểm định cặp** trên cùng 507 câu:
+
+| So sánh (B − A) | Δ | Bootstrap 95 % CI | McNemar p |
+|---|---|---|---|
+| SDFT reverse − SDFT forward (Lab 2) | **+3,9 pp** | [−0,8; +8,7] | 0,10 |
+| SDFT forward: Lab 2 − Lab 1 (cùng cấu hình, chạy lại) | −2,2 pp | [−6,7; +2,4] | 0,39 |
+| SDFT reverse (Lab 2) − SFT (Lab 1) | +4,3 pp | [−0,4; +9,1] | 0,09 |
+
+**Diễn biến lúc train** (log `results/lab2/a-lab2-pair/lab2_gpu*.log`, cột `kl=` là KL của chiều đang được train):
+
+| | Run forward | Run reverse |
+|---|---|---|
+| KL được train: 3 bước đầu → 3 bước cuối | 0,20 → 0,11 | 0,19 → 0,11 |
+| KL chiều kia ở bước cuối (W&B summary) | KL_rev = 0,108 | KL_fwd = 0,129 |
+| Độ dài câu trả lời | ổn định 338–596 token | **co lại còn 156–208 token ở bước 9–12** (trước đó ~410–475) |
+| Đột biến | không có (cao nhất 0,36 ở bước 7) | **KL vọt 0,62 → 1,08 → 1,46 ở bước 9–11**, gấp ~10 lần trung vị, rồi hồi lại từ bước 13 |
+| Thời gian | 3,46 giờ, ~8 phút/bước | 3,06 giờ, ~8 phút/bước |
+
+**Cách đọc:**
+
+1. **Chênh lệch độ chính xác chưa có ý nghĩa thống kê.** Reverse cao hơn forward 3,9 pp nhưng p = 0,10, CI chứa 0. Chạy lại forward với đúng cấu hình Lab 1 cũng đã lệch 2,2 pp. Nghĩa là dao động giữa hai lần chạy cỡ 2 pp, và 3,9 pp chỉ gần gấp đôi mức đó.
+2. **Khác biệt rõ ràng nằm ở diễn biến lúc train.** Run reverse có một đợt mất ổn định: KL tăng khoảng 10 lần, và câu trả lời co còn khoảng 1/3 độ dài. Đây đúng là hành vi "bám một mode" (mode-seeking) mà lý thuyết dự đoán cho reverse KL, giống minh hoạ số ở mục 3.7: student bỏ bớt các cách trả lời dài để tập trung vào vùng teacher cho xác suất cao. Run forward không gặp hiện tượng này.
+3. **Hệ quả cho Hạn chế 1.** Hai mục tiêu **không thay thế được cho nhau**: cùng dữ liệu, cùng điểm xuất phát, nhưng diễn biến train khác hẳn và độ chính xác cuối cũng khác. Như vậy chứng minh IRL ở §3.1 mô tả một thuật toán khác với thuật toán đã tạo ra các con số trong paper. Thí nghiệm **không** cho thấy forward KL làm hại kết quả. Ngược lại, mục tiêu của lý thuyết còn cho số cao hơn, nhưng kém ổn định hơn.
+4. **Không nên nói quá.** Không được nói "reverse tốt hơn forward", vì chưa có ý nghĩa thống kê, chỉ 1 seed, 1 mô hình, 1 task. Cách nói đúng: *"đổi sang mục tiêu của lý thuyết làm thay đổi cả diễn biến train lẫn kết quả; lý thuyết không giải thích được thuật toán mà paper thực sự dùng."*
+
+Còn thiếu: đường đầy đủ của **chiều KL không được train** (KL_rev của run forward và KL_fwd của run reverse) chỉ có trên W&B. Khi Kin xuất 2 file CSV, `scripts/lab2_results.py` sẽ tự điền 2 ô "chờ W&B" trên poster. Biểu đồ dạng sparkline trong log cho thấy KL_rev của run forward **cũng giảm dần**. Nghĩa là train bằng forward KL vẫn kéo mục tiêu của lý thuyết đi xuống, nhưng phải chờ số chính xác mới kết luận được.
+
+### 2.3 Hạn chế 2: cách đọc khi có kết quả
+
+Khi `lab2_teacher` và `lab2_e5` xong, poster có bảng p = 0 / 0,5 / 1 và hình "độ chính xác teacher → SDFT − SFT" có thêm các điểm Lab 2.
+
+- **Bước 1 (teacher):** khi p tăng, độ chính xác teacher phải **giảm** (demo sai câu thì không giúp, thậm chí gây hại). `acc_clean` và `acc_corrupted` cho biết teacher còn trả lời đúng được bao nhiêu khi demo sai.
+- **Bước 2 (SDFT so với SFT):** Hạn chế 2 được ủng hộ nếu **SDFT − SFT giảm khi teacher kém đi**, về 0 hoặc âm.
+- **Một kết quả có thể xảy ra:** SFT cũng giảm mạnh, vì SFT học thẳng demo sai. Khi đó so sánh vẫn có giá trị, nhưng phải đọc theo hướng "phương pháp nào bền hơn trước demo nhiễu". Nếu SDFT bền hơn SFT, đó là một **điểm mạnh** của SDFT, cũng ghi được lên poster.
 
 ---
 
@@ -208,7 +239,7 @@ Tổng thời gian khoảng một ngày nếu dùng 2 tài khoản Kaggle song s
 | Forward KL (thuật toán thực tế của paper) | μ = 37,5; σ = 22,2: phủ cả hai đỉnh | **26,5 %** |
 | Reverse KL (lý thuyết §3.1) | μ = 22; σ = 4,5: bám một đỉnh | **0,3 %** |
 
-Ý nghĩa: khi student không biểu diễn được teacher (ví dụ vì không thấy c), hai mục tiêu cho **nghiệm khác nhau**. Do đó chứng minh IRL ở §3.1 (dựa trên reverse KL) không áp dụng được cho thuật toán đã tạo ra kết quả (forward KL). Đây **chỉ là minh hoạ**, không phải bằng chứng trên LLM. Bằng chứng thật cần đến `lab2_e4`.
+Ý nghĩa: khi student không biểu diễn được teacher (ví dụ vì không thấy c), hai mục tiêu cho **nghiệm khác nhau**. Do đó chứng minh IRL ở §3.1 (dựa trên reverse KL) không áp dụng được cho thuật toán đã tạo ra kết quả (forward KL). Đây **chỉ là minh hoạ**, không phải bằng chứng trên LLM. Bằng chứng trên LLM nằm ở mục 2.2: run reverse có đợt "co" câu trả lời đúng kiểu bám một mode.
 
 ### 3.8 Sự cố và những gì chưa làm được
 
@@ -237,10 +268,16 @@ Không loại trừ được hoàn toàn: prompt và bộ so khớp đáp án c�
 Lập luận của H2 không phụ thuộc vào con số 55,9 %. H2 chỉ nói rằng khi teacher kém thì SDFT mất lợi thế, và `lab2_e5` kiểm chứng điều đó bằng cách **chủ động** làm teacher kém đi.
 
 **"Bằng chứng cho H1 chỉ là ví dụ đồ chơi?"**
-Đúng, cho tới khi `lab2_e4` chạy xong. Lập luận lý thuyết thì độc lập với thí nghiệm: gradient của forward KL là cross-entropy với nhãn mềm (giống DAgger), không phải policy gradient của phần thưởng r. Chính README của repo tác giả cũng thừa nhận mọi kết quả dùng forward KL.
+Không. Minh hoạ số chỉ để giải thích trực quan. Bằng chứng trên LLM là thí nghiệm Lab 2 (mục 2.2): cùng Qwen2.5-3B, cùng 352 mẫu, chỉ đổi forward ↔ reverse. Diễn biến train khác hẳn (reverse có đợt KL ×10 và câu trả lời co còn 1/3), và độ chính xác khác 3,9 pp. Lập luận lý thuyết thì độc lập với thí nghiệm: gradient của forward KL là cross-entropy với nhãn mềm (giống DAgger), không phải policy gradient của phần thưởng r. Chính README của repo tác giả cũng thừa nhận mọi kết quả dùng forward KL.
+
+**"Reverse còn cho kết quả cao hơn, vậy Hạn chế 1 có còn là hạn chế không?"**
+Có. Hạn chế 1 không nói forward KL cho kết quả kém. Nó nói **lý thuyết của paper không mô tả thuật toán đã tạo ra kết quả của paper**. Thí nghiệm cho thấy hai mục tiêu cho diễn biến train và kết quả khác nhau, nên không thể dùng chứng minh cho reverse KL để giải thích các con số chạy bằng forward KL. Việc reverse có thể tốt hơn (chưa chắc chắn, p = 0,10) còn làm hạn chế này đáng nói hơn: paper có thể đang báo cáo một biến thể không tốt nhất của chính phương pháp mình. Hướng phát triển 1 trên poster trả lời đúng điểm này.
+
+**"Vì sao run reverse lại mất ổn định?"**
+Reverse KL phạt nặng khi student đặt xác suất vào chỗ teacher cho xác suất thấp, nên nó đẩy student về một vùng hẹp mà teacher chắc chắn (mode-seeking). Ở bước 9–11, student co câu trả lời còn ~160 token, KL tăng vọt, rồi hồi lại. Forward KL thì "phủ" mọi chỗ teacher có xác suất nên ít bị cú sốc này. Đây là giải thích hợp lý, chưa được tách riêng bằng thí nghiệm. Muốn chắc chắn phải chạy thêm seed.
 
 **"Sao chọn 2 hạn chế này?"**
 Hai hạn chế này đều là **lý thuyết** (đúng yêu cầu milestone 3). Mỗi cái đánh vào một trụ cột của paper: H1 vào §3.1 (SDFT ≡ IRL), H2 vào §3.2 (giả định In-Context). Và mỗi cái **thiết kế được thí nghiệm** chỉ đổi một nút vặn. Các điểm yếu khác nằm trong README, mỗi điểm kèm bằng chứng: chi phí (sinh rollout chiếm 50–56 % mỗi bước SDFT, nên SDFT tốn ít nhất gấp đôi SFT), lợi thế "ít quên" mất đi khi dùng LoRA, và kết luận Tool Use chỉ dựa trên 97 câu test.
 
 **"Một seed thì tin được không?"**
-Chỉ tin được ở mức có kiểm định cặp. McNemar và bootstrap đều tính trên cùng các câu hỏi test, nên phần dao động do đề bài được loại bỏ. Phần dao động do seed thì chưa đo được. Run SDFT forward của `lab2_e4` chính là một lần chạy lại run 3B của Lab 1 (37,3 %). Chênh lệch giữa hai lần chạy cho biết mức dao động đó.
+Chỉ tin được ở mức có kiểm định cặp. McNemar và bootstrap đều tính trên cùng các câu hỏi test, nên phần dao động do đề bài được loại bỏ. Phần dao động giữa các lần chạy thì đã đo được một lần: run SDFT forward của Lab 2 là bản chạy lại run 3B của Lab 1 với đúng cấu hình. Kết quả 35,1 % so với 37,3 %, tức lệch 2,2 pp. Vì vậy mọi chênh lệch dưới khoảng 2–4 pp giữa hai run đơn lẻ cần được đọc thận trọng, kể cả +3,9 pp của reverse so với forward.

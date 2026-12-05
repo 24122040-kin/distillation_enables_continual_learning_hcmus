@@ -142,6 +142,7 @@ lab2_run() {  # gpu method(sdft|sft) kl(forward|reverse) noise(0|0.5|1)
 # Two chains of lab2_run in parallel, one per T4, each with a hard timeout so the session ends (and its
 # output is saved) before Kaggle's 12 h limit. A chain is a list of method:kl:noise items, run in order.
 lab2_two_gpus() {  # "items for GPU 0" "items for GPU 1"    e.g.  "sdft:forward:0 sft:forward:0" "sdft:reverse:0"
+  export EVAL_BS=${EVAL_BS:-48}   # batch 16 took ~2.7 h per 3B test evaluation on one T4 (Lab 1 log)
   python -c "from huggingface_hub import snapshot_download as d; d('$M3')"   # download once, no race
   local me gpu cmds items pids=() item
   me=$(readlink -f "$0")
@@ -398,6 +399,7 @@ PY2
     # swapped for another question's. Tests the "optimality" condition of the In-Context Assumption (Sec. 3.2).
     # TEACHER_MODELS="3B" keeps only the 3B teacher (~45 min) when the GPU quota is short.
     tm="$M3 $M7"; [ "${TEACHER_MODELS:-}" = 3B ] && tm="$M3"
+    export EVAL_BS=${EVAL_BS:-48}
     for m in $tm; do
       for p in 0 0.5 1; do
         n="lab2-teacher-$(short $m)-science-noise$p"

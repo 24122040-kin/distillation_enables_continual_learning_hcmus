@@ -240,7 +240,7 @@ Lập luận của H2 không phụ thuộc vào con số 55,9 %. H2 chỉ nói r
 Đúng, cho tới khi `lab2_e4` chạy xong. Lập luận lý thuyết thì độc lập với thí nghiệm: gradient của forward KL là cross-entropy với nhãn mềm (giống DAgger), không phải policy gradient của phần thưởng r. Chính README của repo tác giả cũng thừa nhận mọi kết quả dùng forward KL.
 
 **"Sao chọn 2 hạn chế này?"**
-Hai hạn chế này đều là **lý thuyết** (đúng yêu cầu milestone 3). Mỗi cái đánh vào một trụ cột của paper: H1 vào §3.1 (SDFT ≡ IRL), H2 vào §3.2 (giả định In-Context). Và mỗi cái **thiết kế được thí nghiệm** chỉ đổi một nút vặn. Các điểm yếu khác (chi phí ~11 lần SFT trên T4, mẹo che 3 token đầu) nằm trong README.
+Hai hạn chế này đều là **lý thuyết** (đúng yêu cầu milestone 3). Mỗi cái đánh vào một trụ cột của paper: H1 vào §3.1 (SDFT ≡ IRL), H2 vào §3.2 (giả định In-Context). Và mỗi cái **thiết kế được thí nghiệm** chỉ đổi một nút vặn. Các điểm yếu khác nằm trong README, mỗi điểm kèm bằng chứng: chi phí (sinh rollout chiếm 50–56 % mỗi bước SDFT, nên SDFT tốn ít nhất gấp đôi SFT), lợi thế "ít quên" mất đi khi dùng LoRA, và kết luận Tool Use chỉ dựa trên 97 câu test.
 
 **"Một seed thì tin được không?"**
 Chỉ tin được ở mức có kiểm định cặp. McNemar và bootstrap đều tính trên cùng các câu hỏi test, nên phần dao động do đề bài được loại bỏ. Phần dao động do seed thì chưa đo được. Run SDFT forward của `lab2_e4` chính là một lần chạy lại run 3B của Lab 1 (37,3 %). Chênh lệch giữa hai lần chạy cho biết mức dao động đó.

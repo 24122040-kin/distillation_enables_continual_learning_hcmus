@@ -139,9 +139,53 @@ def fetch_kl(root: str) -> None:
     json.dump(curves, open(os.path.join(root, "kl_curves.json"), "w"), indent=1)
 
 
+def kl_from_logs(root: str) -> Dict:
+    """Per-step KL of the *trained* direction, from the "[ep 1 step k/22] kl=..." lines of lab2_gpu*.log
+    (a chain log holds one SDFT run, named in its "View run lab2-sdft_..." line)."""
+    import re
+
+    out = {}
+    for path in glob.glob(os.path.join(root, "**", "lab2_gpu*.log"), recursive=True):
+        text = open(path, errors="replace").read()
+        for kl_mode in ("forward", "reverse"):
+            name = f"lab2-{run_dir('sdft', kl_mode)}"
+            if f"View run {name} " not in text and f"Syncing run {name}\n" not in text:
+                continue
+            vals = [float(v) for v in re.findall(r"^\[ep 1 step \d+/\d+\] kl=([0-9.]+)", text, re.M)]
+            if vals:
+                out.setdefault(kl_mode, {})[f"kl_{kl_mode}"] = vals
+    return out
+
+
+def kl_from_csv(root: str) -> Dict:
+    """Per-step KL exported from W&B panels (⋯ → Export → CSV). A column named
+    '<run name> - train/kl_<dir>' (not __MIN/__MAX) fills that run's curve."""
+    import csv
+
+    out = {}
+    for path in glob.glob(os.path.join(root, "**", "*.csv"), recursive=True):
+        rows = list(csv.DictReader(open(path, encoding="utf-8-sig")))
+        if not rows:
+            continue
+        for col in rows[0]:
+            for kl_mode in ("forward", "reverse"):
+                for metric in ("kl_forward", "kl_reverse"):
+                    if col.strip() == f"lab2-{run_dir('sdft', kl_mode)} - train/{metric}":
+                        vals = [float(r[col]) for r in rows if r.get(col) not in (None, "")]
+                        if vals:
+                            out.setdefault(kl_mode, {})[metric] = vals
+    return out
+
+
 def load_kl(root: str) -> Dict:
+    """KL curves of the two SDFT runs: kl_curves.json (W&B API) first, then W&B CSV exports, then the logs."""
     path = os.path.join(root, "kl_curves.json")
-    return json.load(open(path)) if os.path.exists(path) else {}
+    curves = json.load(open(path)) if os.path.exists(path) else {}
+    for extra in (kl_from_csv(root), kl_from_logs(root)):
+        for kl_mode, metrics in extra.items():
+            for metric, vals in metrics.items():
+                curves.setdefault(kl_mode, {}).setdefault(metric, vals)
+    return curves
 
 
 def first_last(values: List[float], k: int = 3) -> str:
@@ -198,15 +242,40 @@ def poster_tables(root: str = "results/lab2") -> Tuple[List[List[str]], List[Lis
                    cell(r[f"teacher3B_{p}"], LAB1["teacher3b"] if lab1 else None),
                    cell(r[f"teacher7B_{p}"], LAB1["teacher7b"] if lab1 else None),
                    cell(r[f"sft_{p}"], LAB1["sft"] if lab1 else None),
-                   cell(r[f"sdft_forward_{p}"], LAB1["sdft"] if lab1 else None)])
+                   # p = 0: SFT and SDFT from the same lab, so their gap is a paired one (Lab 1 has both).
+                   cell(r["sdft_forward_0"] if r["sft_0"] else None, LAB1["sdft"]) if lab1
+                   else cell(r[f"sdft_forward_{p}"])])
     return h1, h2
 
 
-def canva_ops(h1: List[List[str]], h2: List[List[str]]) -> List[Dict]:
+def h1_note(root: str = "results/lab2") -> str:
+    """Line under the Limitation 1 table: the measured result once both SDFT runs exist, else the prediction."""
+    r, kl = collect(root), load_kl(root)
+    t = paired(r["sdft_forward_0"], r["sdft_reverse_0"])
+    if not t:
+        return H1_NOTE
+    noise = paired(r["lab1_sdft"], r["sdft_forward_0"])
+    note = f"Kết quả: reverse − forward = {t[0]:+.1f} pp (p = {t[3]:.2f})"
+    if noise:
+        note += f"; chạy lại forward cùng cấu hình lệch {noise[0]:+.1f} pp"
+    note += "."
+    # A training instability: a step whose trained-direction KL exceeds 3x the median of the run.
+    for mode in ("reverse", "forward"):
+        vals = kl.get(mode, {}).get(f"kl_{mode}", [])
+        if len(vals) >= 5:
+            med = sorted(vals)[len(vals) // 2]
+            spikes = [i + 1 for i, v in enumerate(vals) if v > 3 * med]
+            if spikes:
+                note += (f" {mode.capitalize()} mất ổn định ở bước {spikes[0]}–{spikes[-1]} "
+                         f"(KL ×{max(vals) / med:.0f}).")
+    return note + " KL: TB 3 bước đầu → 3 bước cuối."
+
+
+def canva_ops(h1: List[List[str]], h2: List[List[str]], note: str = H1_NOTE) -> List[Dict]:
     """replace_text operations for the Canva poster: one multi-line text per table column."""
     ops = [{"type": "find_and_replace_text", "locator_id": CANVA["ref"], "find_text": FOOTER_OLD,
             "replace_text": FOOTER_NEW},
-           {"type": "replace_text", "locator_id": CANVA["h1f"], "text": H1_NOTE},
+           {"type": "replace_text", "locator_id": CANVA["h1f"], "text": note},
            {"type": "replace_text", "locator_id": CANVA["t1h2"], "text": h1[0][2]},
            {"type": "replace_text", "locator_id": CANVA["t1h3"], "text": h1[0][3]}]
     for j in (1, 2, 3):
@@ -229,7 +298,7 @@ def report(root: str) -> str:
              "## Files found", ""]
     for k, v in r.items():
         lines.append(f"- `{k}`: " + (f"{v['acc']:.1f} %, n = {v['metrics']['n']}, `{v['file']}`" if v else "missing"))
-    lines += ["", "## Poster table, Limitation 1", ""] + md_table(h1)
+    lines += ["", "## Poster table, Limitation 1", ""] + md_table(h1) + ["", h1_note(root)]
     lines += ["", "## Poster table, Limitation 2", ""] + md_table(h2)
 
     teach = [(k, v["metrics"]) for k, v in r.items() if k.startswith("teacher") and v]
@@ -284,7 +353,7 @@ def main() -> None:
     print(text)
     h1, h2 = poster_tables(args.dir)
     os.makedirs(os.path.dirname(args.canva_out), exist_ok=True)
-    json.dump(canva_ops(h1, h2), open(args.canva_out, "w"), ensure_ascii=False, indent=1)
+    json.dump(canva_ops(h1, h2, h1_note(args.dir)), open(args.canva_out, "w"), ensure_ascii=False, indent=1)
     print(f"wrote {args.dir}/summary_lab2.md and {args.canva_out}")
 
 

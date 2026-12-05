@@ -1,0 +1,58 @@
+[
+ {
+  "type": "find_and_replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBr79DWRWqZ9G2GK",
+  "find_text": "Điểm yếu khác (chi phí ~11× SFT trên T4, mẹo che 3 token đầu): xem README.",
+  "replace_text": "Điểm yếu khác (chi phí sinh rollout ≥ 2× SFT, lợi thế ít quên mất khi dùng LoRA, test Tool chỉ 97 câu): xem README."
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBMzLphXYHr3601Y",
+  "text": "Kết quả: reverse − forward = +3.9 pp (p = 0.10); chạy lại forward cùng cấu hình lệch -2.2 pp. Reverse mất ổn định ở bước 9–11 (KL ×10). KL: TB 3 bước đầu → 3 bước cuối."
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBF9DFyBjBQR2vyS",
+  "text": "KL_fwd"
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBMdBCw19gYn9BFQ",
+  "text": "KL_rev"
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBNRHC1BBmBFL9sW",
+  "text": "37.3\n35.1\n39.1\n34.7"
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBWh8CXxRXtHBpZt",
+  "text": "—\n0.20→0.11\nchờ chạy\n—"
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBm5Ybzyq6Z407K9",
+  "text": "—\nchờ chạy\n0.19→0.11\n—"
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBBVtHs3hSsgg2RN",
+  "text": "89.6\nchờ chạy\nchờ chạy"
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LB445fTQjMPzKPQt",
+  "text": "92.5\nchờ chạy\nchờ chạy"
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBK9B4SfptbM2lSR",
+  "text": "34.7\nchờ chạy\nchờ chạy"
+ },
+ {
+  "type": "replace_text",
+  "locator_id": "PB82xv05FxX826tB-LBMVXK9TSPjvFq1M",
+  "text": "37.3\nchờ chạy\nchờ chạy"
+ }
+]

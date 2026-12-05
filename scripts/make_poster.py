@@ -26,7 +26,7 @@ from pptx.enum.shapes import MSO_SHAPE  # noqa: E402
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN  # noqa: E402
 from pptx.util import Mm, Pt  # noqa: E402
 
-from lab2_results import H1_NOTE, collect, paired, poster_tables  # noqa: E402  (same folder)
+from lab2_results import collect, h1_note, paired, poster_tables  # noqa: E402  (same folder)
 
 GITHUB = "https://github.com/24122040-kin/distillation_enables_continual_learning_hcmus"
 WANDB = "https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning"
@@ -329,16 +329,17 @@ def build(out, lab2_dir="results/lab2"):
     # ---------------- header
     box(s, 0, 0, 420, 76, fill=NAVY)
     box(s, 0, 76, 420, 1.6, fill=ORANGE)
-    text(s, 14, 9, 330, 7, "NHẬP MÔN HỌC MÁY · HCMUS · POSTER PHẢN BIỆN & KIỂM CHỨNG (MILESTONE 3 + LAB 2)",
+    text(s, 14, 6.6, 330, 7, "NHẬP MÔN HỌC MÁY · HCMUS · POSTER PHẢN BIỆN & KIỂM CHỨNG",
          size=15, color="#9fb3c8", bold=True)
-    text(s, 14, 17.5, 335, 34, ["Self-Distillation Fine-Tuning: lý thuyết nói một đằng,",
+    text(s, 14, 14.4, 335, 30, ["Self-Distillation Fine-Tuning: lý thuyết nói một đằng,",
                                 "thuật toán làm một nẻo, và học trò chỉ giỏi bằng thầy"],
-         size=40, color="#ffffff", bold=True, spacing=1.0, space_after=0)
-    text(s, 14, 51, 335, 9, "Phản biện Shenfeld, Damani, Hübotter & Agrawal (2026), "
-         "“Self-Distillation Enables Continual Learning”, arXiv:2601.19897v2",
+         size=37, color="#ffffff", bold=True, spacing=1.0, space_after=0)
+    text(s, 14, 44.3, 335, 9, "Phản biện Shenfeld, Damani, Hübotter & Agrawal (2026), "
+         "“Self-Distillation Enables Continual Learning”",
          size=17, color="#d9e2ec")
-    text(s, 14, 61, 335, 8, "Nhóm 4 · Trần Trung Hiếu (24122033) · Cái Hoàng Bảo Kin (24122040)",
-         size=17, color="#ffffff", bold=True)
+    text(s, 14, 56.6, 335, 15, ["Nhóm 4 · Trần Trung Hiếu (24122033) · Cái Hoàng Bảo Kin (24122040)",
+                              "Giảng viên hướng dẫn: Huỳnh Lâm Hải Đăng"],
+         size=17, color="#ffffff", bold=True, spacing=1.0, space_after=0)
     for i, (name, lab) in enumerate((("qr_github", "GitHub"), ("qr_wandb", "W&B runs"))):
         qx = 352 + i * 34
         box(s, qx - 1, 13, 32, 32, fill="#ffffff")
@@ -420,10 +421,10 @@ def build(out, lab2_dir="results/lab2"):
              f"Minh hoạ số (CPU, không phải LLM): teacher 2 mode, student 1 mode. Nghiệm forward đặt "
              f"[[{f['valley']:.0f} %]] xác suất vào vùng teacher gần như loại bỏ; nghiệm reverse: "
              f"[[{r['valley']:.1f} %]].", size=13.5, accent=ORANGE, spacing=1.03)
-        text(s, x, y + 74.5, 180, 6, "Lab 2, job lab2_e4: Qwen2.5-3B, Science, chỉ đổi --kl_mode",
+        text(s, x, y + 74.5, 180, 6, "Lab 2 (lab2_pair): Qwen2.5-3B, Science, chỉ đổi --kl_mode",
              size=14.5, color=INK, bold=True)
         table(s, x, y + 82, 180, LAB2_H1, col_w=[66, 36, 38, 40], row_h=6.6, size=13, accent=ORANGE)
-        text(s, x, y + 116.5, 180, 10, H1_NOTE, size=12.5, color=INK2)
+        text(s, x, y + 116.5, 180, 10, h1_note(lab2_dir), size=12, color=INK2)
 
     def h2_theory(x, y):
         text(s, x, y, 180, 6, "Giả định In-Context (Eq. 4) cần điều kiện Optimality (§3.2):",
@@ -490,8 +491,7 @@ def build(out, lab2_dir="results/lab2"):
         ("[1] Shenfeld et al., arXiv:2601.19897v2, 2026 · [2] Tang & Munos, KL estimators for RL, 2025 · "
          "[3] Ross, Gordon & Bagnell, DAgger, AISTATS 2011 · [4] Agarwal et al., On-policy distillation (GKD), "
          "ICLR 2024", {"size": 11.5, "color": "#d9e2ec"}),
-        (f"Code: {GITHUB.replace('https://', '')} · Data: {HF} · "
-         "Điểm yếu khác (chi phí sinh rollout ≥ 2× SFT, lợi thế ít quên mất khi dùng LoRA, test Tool chỉ 97 câu): xem README.",
+        (f"Code: {GITHUB.replace('https://', '')} · Data: {HF}.",
          {"size": 11.5, "color": "#9fb3c8"}),
     ], spacing=1.0, space_after=1)
 

@@ -260,6 +260,7 @@ def get_dataset(
     source: str = "auto",
     hf_dataset: Optional[str] = None,
     cache_dir: str = "./data_cache",
+    demo_noise: float = 0.0,
 ) -> Tuple[List[Example], List[Example], List[Example]]:
     """Return deterministic (train, val, test) lists for one task.
 
@@ -286,6 +287,11 @@ def get_dataset(
         Truncate the test split (smoke tests only).
     source, hf_dataset, cache_dir
         Forwarded to :func:`load_raw_split`.
+    demo_noise : float
+        Lab 2 (E5): fraction of train and val examples whose demonstration is
+        swapped for another question's (:func:`demo_noise.corrupt_demonstrations`).
+        Applied after sub-sampling, so SFT and SDFT corrupt the same examples.
+        ``0`` (default) returns the data unchanged.
 
     Returns
     -------
@@ -307,6 +313,11 @@ def get_dataset(
         train = train[:max_train]
     if max_test is not None:
         test = test[:max_test]
+    if demo_noise > 0.0:
+        from demo_noise import corrupt_demonstrations
+
+        train = corrupt_demonstrations(train, demo_noise, seed=data_seed)
+        val = corrupt_demonstrations(val, demo_noise, seed=data_seed + 1)
     return train, val, test
 
 

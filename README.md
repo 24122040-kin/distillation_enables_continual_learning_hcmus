@@ -75,8 +75,9 @@ python scripts/mirror_official_data.py --hf_repo Baokin/sdft-official-data
 | `src/evaluate.py` | Greedy new-task evaluation, teacher evaluation (`--with_demo`), comparison with Table 5, W&B logging |
 | `src/answer_parsing.py` | Science `<answer>` parser; Tool Use matcher (paper-style merged metric + strict metric) |
 | `src/common.py` | Seeding, model loading (bf16 / fp16 / 4-bit / 8-bit), batched generation |
+| `src/demo_noise.py` | Lab 2 (E5): swap a fraction of demonstrations for another question's (`--demo_noise`) |
 | `scripts/mirror_official_data.py` | Copy the official data to Hugging Face |
-| `tests/` | Data and parser tests (`pytest tests/`) |
+| `tests/` | Data, parser and Lab 2 tests (`pytest tests/`) |
 
 ## 4. Quickstart
 
@@ -136,6 +137,32 @@ all tables, including paired McNemar / bootstrap tests.
 | E3 3B SDFT (epoch 1, stopped at step 41/44) | train `a0d9b8f7` | 37.3 % (SDFT − SFT = +2.6 pp, p = 0.35) | |
 | 7B Teacher with demonstration (val) | `teacher-Qwen2.5-7B-Instruct-science` / `-tool` | Science 92.5 %, Tool Use 55.9 % | |
 | E3 1.5B | not run (GPU quota) | | |
+
+### Lab 2 (critique experiments, W&B tag `lab2`)
+
+Run on Qwen2.5-3B Science with the Lab 1 configuration, one knob changed per run; how to run them and how to read
+them: `docs/huong_dan_lab2.md`.
+
+| Job | Limitation tested | Knob |
+|---|---|---|
+| `lab2_e4` | The IRL equivalence of §3.1 holds for reverse KL, the results use forward KL | `--kl_mode forward/reverse`, `--log_both_kl` |
+| `lab2_teacher` | In-Context Assumption, optimality condition (§3.2) | teacher val accuracy with `--demo_noise 0/0.5/1` |
+| `lab2_e5` | SDFT is bounded by the teacher | SDFT and SFT with `--demo_noise 0.5/1` |
+| `lab2_pair` | Short-quota variant of the above (no prior capabilities) | any two chains, e.g. `"sdft:forward:0" "sdft:reverse:0"` |
+
+Results, with paired tests on the 507 test questions: [`results/lab2/summary_lab2.md`](results/lab2/summary_lab2.md),
+rebuilt by `python scripts/lab2_results.py`. The poster tables are generated from the same files
+(`scripts/make_poster.py`).
+
+### Other weaknesses (not on the poster)
+
+The poster carries the two weaknesses above. The course asks for the remaining ones to be described here, each next to its evidence.
+
+| Weakness | Argument | Evidence |
+|---|---|---|
+| **Compute cost.** SDFT pays for an on-policy rollout every step. SFT does not | Each SDFT step generates one response per prompt, then runs a teacher forward pass and a student forward/backward pass on it. SFT only runs one forward/backward pass on the demonstration | On a T4, rollout generation takes **50–56 %** of every SDFT step: 7B Tool Use, mean step 13.8–15.6 min (`results/b-prior/gpu0_e2_sdft.log`, `results/b-tool2/gpu0_tool_b2.log`). 7B Science: 63.4 s per training example (12.4 h for 44 steps × 16). SDFT therefore costs at least twice an SFT step on the same data, before counting the teacher pass |
+| **The "less forgetting" advantage depends on full fine-tuning** | The paper measures forgetting only with full fine-tuning. With a parameter-efficient update (LoRA r = 32) and the same data, SFT has little room to forget, so SDFT has nothing to prevent | Prior-capability average, 6 benchmarks: Base 67.3, SFT Science 68.1, SDFT Science 69.0, SFT Tool 69.5, SDFT Tool 70.0. **Neither SFT run forgets**, while the paper reports SFT at 53.4 vs Base 65.5 (`prior-*` W&B runs, `results/*/prior`) |
+| **The Tool Use claim rests on 97 test questions** | A 7.4 pp gap (paper: SDFT 70.6 vs SFT 63.2) is smaller than the sampling noise of a 97-question test set, and the paper reports neither seeds nor intervals for it | Our 95 % binomial interval on this test set is ±9.6–9.8 pp per method. The paired SDFT − SFT interval is [−10.3, +9.3] pp (McNemar p = 1.00; `zeqs4yqw`, `sv8cpi0m`) |
 
 ## 6. Reproducibility
 

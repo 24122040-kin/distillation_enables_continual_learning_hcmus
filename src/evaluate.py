@@ -86,7 +86,8 @@ def evaluate_new_task(
         outs = generate_batch_split_on_oom(model, tokenizer, prompts, max_new_tokens, do_sample=False)
         for ex, out in zip(chunk, outs):
             text = tokenizer.decode(out["ids"], skip_special_tokens=True)
-            rec = {"id": ex["id"], "response": text, "n_tokens": len(out["ids"]), "truncated": out["truncated"]}
+            rec = {"id": ex["id"], "response": text, "n_tokens": len(out["ids"]), "truncated": out["truncated"],
+                   "demo_corrupted": bool(ex.get("demo_corrupted"))}
             rec.update(score(task, text, ex["answer"]))
             records.append(rec)
 
@@ -95,6 +96,14 @@ def evaluate_new_task(
     metrics["truncated_pct"] = 100.0 * sum(r["truncated"] for r in records) / len(records)
     metrics["mean_response_tokens"] = sum(r["n_tokens"] for r in records) / len(records)
     metrics["n"] = len(records)
+    corrupted = [r for r in records if r["demo_corrupted"]]
+    if with_demo and corrupted:
+        # Lab 2 (E5): teacher accuracy split by whether the demonstration belongs to the question.
+        clean = [r for r in records if not r["demo_corrupted"]]
+        metrics["n_corrupted"] = len(corrupted)
+        metrics["acc_corrupted"] = 100.0 * sum(r["acc"] for r in corrupted) / len(corrupted)
+        if clean:
+            metrics["acc_clean"] = 100.0 * sum(r["acc"] for r in clean) / len(clean)
     return {"metrics": metrics, "records": records}
 
 
@@ -142,13 +151,18 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=42, help="Seed of the evaluated training run (for naming)")
     p.add_argument("--output_dir", default="./eval_results")
     p.add_argument("--run_name", default=None)
+    p.add_argument("--demo_noise", type=float, default=0.0,
+                   help="With --with_demo: fraction of val demonstrations swapped for another question's (Lab 2, E5)")
+    p.add_argument("--lab", default="lab1", help="W&B tag that separates the two labs")
+    p.add_argument("--tags", nargs="*", default=[])
     args = p.parse_args()
 
     if args.with_demo and args.split != "val":
         p.error("--with_demo needs --split val (the test split has no demonstrations).")
     set_seed(args.seed)
     _, val, test = get_dataset(
-        args.task, data_seed=args.data_seed, source=args.data_source, hf_dataset=args.hf_dataset
+        args.task, data_seed=args.data_seed, source=args.data_source, hf_dataset=args.hf_dataset,
+        demo_noise=args.demo_noise,
     )
     examples = val if args.split == "val" else test
     if args.max_examples:
@@ -166,13 +180,15 @@ def main() -> None:
     model.eval()
 
     tag = "teacher" if args.with_demo else args.method
-    name = args.run_name or f"eval-{tag}-{args.model_name.split('/')[-1]}-{args.task}-{args.split}-s{args.seed}"
+    noise = f"-noise{args.demo_noise:g}" if args.demo_noise > 0 else ""
+    name = args.run_name or f"eval-{tag}-{args.model_name.split('/')[-1]}-{args.task}-{args.split}{noise}-s{args.seed}"
     wandb.init(
         project=os.environ.get("WANDB_PROJECT", "sdft-continual-learning"),
         name=name,
         config={**vars(args), "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
                 "data_source_resolved": resolve_source(args.data_source, args.hf_dataset)},
-        tags=["lab1", "eval-newtask", tag, args.task, args.split],
+        tags=[args.lab, "eval-newtask", tag, args.task, args.split]
+        + ([f"noise-{args.demo_noise:g}"] if args.demo_noise > 0 else []) + args.tags,
     )
     result = evaluate_new_task(
         model, tokenizer, args.task, examples, args.max_new_tokens, args.batch_size, args.with_demo
@@ -184,8 +200,9 @@ def main() -> None:
         log.update({f"paper_cmp/{k}": v for k, v in cmp.items()})
     wandb.log(log)
     wandb.log({"eval/samples": wandb.Table(
-        columns=["id", "acc", "n_tokens", "truncated", "response"],
-        data=[[r["id"], r["acc"], r["n_tokens"], r["truncated"], r["response"]] for r in result["records"]],
+        columns=["id", "acc", "n_tokens", "truncated", "demo_corrupted", "response"],
+        data=[[r["id"], r["acc"], r["n_tokens"], r["truncated"], r["demo_corrupted"], r["response"]]
+              for r in result["records"]],
     )})
 
     os.makedirs(args.output_dir, exist_ok=True)

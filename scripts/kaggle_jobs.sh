@@ -66,9 +66,10 @@ train_sdft() {  # model task n extra...
     --gen_batch_size "${GEN_BS:-8}" --seed "$SEED" --max_hours "${MAX_HOURS:-11}" --output_dir "$CK" "${Q[@]}" \
     ${MAX_NEW:+--max_new_tokens "$MAX_NEW"} "$@"
 }
-train_sft() {   # model task n
-  CUDA_VISIBLE_DEVICES=$TRAIN_GPUS python src/sft_baseline.py --model_name "$1" --task "$2" --max_train "$3" --batch_size "$BS" \
-    --seed "$SEED" --output_dir "$CK" "${Q[@]}"
+train_sft() {   # model task n extra...
+  local m=$1 t=$2 n=$3; shift 3
+  CUDA_VISIBLE_DEVICES=$TRAIN_GPUS python src/sft_baseline.py --model_name "$m" --task "$t" --max_train "$n" --batch_size "$BS" \
+    --seed "$SEED" --output_dir "$CK" "${Q[@]}" "$@"
 }
 eval_new() {    # model task method split [checkpoint] [extra...]
   local m=$1 t=$2 meth=$3 split=$4 ck=${5:-}; shift 4; [ $# -gt 0 ] && shift
@@ -108,6 +109,56 @@ best_epoch_eval() {  # model task method run_dir
   eval_new "$m" "$t" "$meth" test "$best" --run_name "test-$(short "$dir")-$(short "$best")"
   [ -n "${SKIP_PRIOR:-}" ] || try eval_prior "$m" "$(short "$dir")" "$best"
 }
+
+# ------------------------------- Lab 2 helpers -------------------------------
+# Critique experiments on Qwen2.5-3B Science (docs/huong_dan_lab2.md). Same data subset, seed, LoRA,
+# 4-bit training and schedule as the Lab 1 3B runs (SDFT: lr schedule of 2 epochs, stopped after epoch 1,
+# as the Lab 1 3B SDFT run), so every Lab 2 run differs from its Lab 1 twin in one knob only.
+# Runs are tagged "lab2" on W&B and named "lab2-...".
+L2CK=${L2CK:-$CK/lab2}
+skip_done() { [ -f "$EV/$1.json" ] || try "${@:2}"; }   # skip an evaluation whose json already exists
+noise_sfx() { [ "$1" = 0 ] && echo "" || echo "_noise$1"; }   # matches the Python f"{p:g}" naming
+# One training run on one GPU, then its test evaluation (and prior capabilities if PRIOR=1). Resumable:
+# a finished epoch1 adapter or an existing result json is skipped, an interrupted SDFT run resumes.
+lab2_run() {  # gpu method(sdft|sft) kl(forward|reverse) noise(0|0.5|1)
+  local gpu=$1 meth=$2 kl=$3 p=$4 d
+  if [ "$meth" = sdft ]; then
+    d="$L2CK/sdft_science_$(short $M3)_n${N_SCI}_ema0.01_${kl}$(noise_sfx "$p")_s${SEED}"
+    [ -d "$d/epoch1" ] || MAX_HOURS=${MAX_HOURS:-8} TRAIN_GPUS=$gpu CK=$L2CK train_sdft "$M3" science "$N_SCI" --kl_mode "$kl" --demo_noise "$p" \
+      --log_both_kl --stop_after_epoch 1 --lab lab2 --run_name "lab2-$(short "$d")"
+  else
+    d="$L2CK/sft_science_$(short $M3)_n${N_SCI}$(noise_sfx "$p")_s${SEED}"
+    [ -d "$d/epoch1" ] || TRAIN_GPUS=$gpu CK=$L2CK train_sft "$M3" science "$N_SCI" --demo_noise "$p" \
+      --lab lab2 --run_name "lab2-$(short "$d")"
+  fi
+  [ -d "$d/epoch1" ] || { echo "!!! $(short "$d") has no epoch1 yet (time budget?): re-run this job to resume" | tee -a "$EV/FAILED.txt"; return 0; }
+  local n="lab2-test-$(short "$d")-epoch1"
+  EVAL_GPUS=$gpu skip_done "$n" eval_new "$M3" science "$meth" test "$d/epoch1" --lab lab2 --run_name "$n"
+  if [ "${PRIOR:-0}" = 1 ]; then
+    compgen -G "$EV/prior/lab2-$(short "$d")/*/results_*.json" > /dev/null \
+      || EVAL_GPUS=$gpu try eval_prior "$M3" "lab2-$(short "$d")" "$d/epoch1"
+  fi
+}
+# Two chains of lab2_run in parallel, one per T4, each with a hard timeout so the session ends (and its
+# output is saved) before Kaggle's 12 h limit. A chain is a list of method:kl:noise items, run in order.
+lab2_two_gpus() {  # "items for GPU 0" "items for GPU 1"    e.g.  "sdft:forward:0 sft:forward:0" "sdft:reverse:0"
+  export EVAL_BS=${EVAL_BS:-48}   # batch 16 took ~2.7 h per 3B test evaluation on one T4 (Lab 1 log)
+  python -c "from huggingface_hub import snapshot_download as d; d('$M3')"   # download once, no race
+  local me gpu cmds items pids=() item
+  me=$(readlink -f "$0")
+  for gpu in 0 1; do
+    cmds=""
+    if [ "$gpu" = 0 ]; then items=$1; else items=$2; fi
+    for item in $items; do
+      cmds+="bash '$me' lab2_one $gpu ${item//:/ }; "
+    done
+    ${TIMEOUT_BIN:-timeout} "${CHAIN_SECONDS:-40000}" bash -c "$cmds" > "$EV/lab2_gpu$gpu.log" 2>&1 &
+    pids+=($!)
+    echo "GPU$gpu (pid $!): $cmds"
+  done
+  wait_both "${pids[0]}" "$EV/lab2_gpu0.log" "${pids[1]}" "$EV/lab2_gpu1.log"
+}
+# ----------------------------- end Lab 2 helpers -----------------------------
 
 mkdir -p "$EV"
 job=${1:?job name}
@@ -329,5 +380,44 @@ PY2
       d="$CK/sdft_science_$(short $m)_n${N_SCI}_ema0.01_forward_s${SEED}"
       try eval_new "$m" science sdft test "$d/epoch2" --run_name "test-$(short "$d")-epoch2"
     done ;;
+  # ------------------------------- Lab 2 jobs (docs/huong_dan_lab2.md) -------------------------------
+  lab2_one) shift; lab2_run "$@" ;;   # gpu method kl noise: one run + its evaluations (used by the chains)
+  lab2_smoke)
+    # ~20 min end-to-end check of the Lab 2 code path before the long sessions: tiny reverse-KL SDFT with
+    # half of the demonstrations corrupted, the both-KL logging, the noisy teacher and the test evaluation.
+    python -c "from huggingface_hub import snapshot_download as d; d('$M3')"
+    BS=8 GEN_BS=8 MAX_NEW=128 CK="$CK/lab2_smoke" train_sdft "$M3" science 16 --epochs 1 --save_every 0 \
+      --kl_mode reverse --demo_noise 0.5 --log_both_kl --lab lab2-smoke --run_name lab2-smoke-sdft
+    EVAL_MAX=8 MAX_NEW=128 eval_new "$M3" science base val "" --with_demo --demo_noise 1 --lab lab2-smoke \
+      --run_name lab2-smoke-teacher
+    EVAL_MAX=8 MAX_NEW=128 eval_new "$M3" science sdft test \
+      "$CK/lab2_smoke/sdft_science_$(short $M3)_n16_ema0.01_reverse_noise0.5_s${SEED}/epoch1" --lab lab2-smoke \
+      --run_name lab2-smoke-test
+    grep -h '"acc' "$EV"/lab2-smoke-*.json | head -n 8 ;;
+  lab2_teacher)
+    # E5a (inference only, ~1.5 h on 2 T4): teacher accuracy on val with p = 0 / 0.5 / 1 of the demonstrations
+    # swapped for another question's. Tests the "optimality" condition of the In-Context Assumption (Sec. 3.2).
+    # TEACHER_MODELS="3B" keeps only the 3B teacher (~45 min) when the GPU quota is short.
+    tm="$M3 $M7"; [ "${TEACHER_MODELS:-}" = 3B ] && tm="$M3"
+    export EVAL_BS=${EVAL_BS:-48}
+    for m in $tm; do
+      for p in 0 0.5 1; do
+        n="lab2-teacher-$(short $m)-science-noise$p"
+        skip_done "$n" eval_new "$m" science base val "" --with_demo --demo_noise "$p" --lab lab2 --run_name "$n"
+      done
+    done ;;
+  lab2_e4)
+    # E4 (Limitation 1, theory vs practice): SDFT trained with the forward KL of the paper's results vs the
+    # reverse KL its Sec. 3.1 proof is about; both runs log both KL directions. Plus SFT for the same budget.
+    export PRIOR=1; lab2_two_gpus "sdft:forward:0 sft:forward:0" "sdft:reverse:0" ;;
+  lab2_e5)
+    # E5b (Limitation 2, In-Context Assumption): SDFT and SFT when half / all of the demonstrations belong to
+    # another question. p = 0 comes from lab2_e4.
+    lab2_two_gpus "sdft:forward:1 sft:forward:1" "sdft:forward:0.5 sft:forward:0.5" ;;
+  lab2_pair)
+    # Short-quota variant: any two chains of method:kl:noise items, one per GPU, without prior
+    # capabilities unless PRIOR=1. Example (Limitation 1 only, ~4 h):
+    #   bash scripts/kaggle_jobs.sh lab2_pair "sdft:forward:0" "sdft:reverse:0"
+    export PRIOR=${PRIOR:-0}; lab2_two_gpus "${2:?items for GPU 0}" "${3:?items for GPU 1}" ;;
   *) echo "unknown job: $job"; exit 1 ;;
 esac

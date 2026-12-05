@@ -1,0 +1,243 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796432889.700379     246 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:05<00:05,  5.07s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  3.90s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  4.08s/it]
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from WANDB_API_KEY.
+wandb: Currently logged in as: baokin91ltri (baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Using an existing wandb-core service via WANDB_SERVICE.
+wandb: Tracking run with wandb version 0.28.1
+wandb: Run data is saved locally in /kaggle/working/distillation_enables_continual_learning_hcmus/wandb/run-20261205_010836-9ae0ab4a
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run lab2-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise0.5_s42
+wandb: ⭐️ View project at https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning
+wandb: 🚀 View run at https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning/runs/9ae0ab4a
+`use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+/usr/local/lib/python3.13/dist-packages/torch/_dynamo/eval_frame.py:1263: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. Starting in PyTorch 2.9, calling checkpoint without use_reentrant will raise an exception. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+[ep 1 step 1/22] kl=0.1536 len=363 gen=339s train=152s
+[ep 1 step 2/22] kl=0.1599 len=344 gen=329s train=126s
+[ep 1 step 3/22] kl=0.1269 len=413 gen=372s train=153s
+[ep 1 step 4/22] kl=0.1629 len=412 gen=412s train=151s
+[ep 1 step 5/22] kl=0.2794 len=433 gen=432s train=156s
+[ep 1 step 6/22] kl=0.1195 len=411 gen=368s train=145s
+[ep 1 step 7/22] kl=0.1014 len=491 gen=447s train=175s
+[ep 1 step 8/22] kl=0.1092 len=428 gen=324s train=155s
+[ep 1 step 9/22] kl=0.1193 len=474 gen=407s train=171s
+[ep 1 step 10/22] kl=0.0938 len=446 gen=356s train=158s
+[ep 1 step 11/22] kl=0.0829 len=438 gen=369s train=149s
+[ep 1 step 12/22] kl=0.1548 len=373 gen=317s train=141s
+[ep 1 step 13/22] kl=0.1129 len=343 gen=287s train=138s
+[ep 1 step 14/22] kl=0.1400 len=359 gen=260s train=146s
+[ep 1 step 15/22] kl=0.1176 len=382 gen=315s train=143s
+[ep 1 step 16/22] kl=0.1015 len=365 gen=306s train=138s
+[ep 1 step 17/22] kl=0.0761 len=480 gen=410s train=169s
+[ep 1 step 18/22] kl=0.1241 len=470 gen=463s train=169s
+[ep 1 step 19/22] kl=0.1010 len=471 gen=404s train=164s
+[ep 1 step 20/22] kl=0.0869 len=482 gen=415s train=166s
+[ep 1 step 21/22] kl=0.0923 len=437 gen=372s train=167s
+[ep 1 step 22/22] kl=0.0735 len=415 gen=330s train=145s
+Stopping after epoch 1 (--stop_after_epoch); re-run to continue.
+wandb: updating run metadata
+wandb: uploading history steps 20-21, summary, console lines 24-25
+wandb: 
+wandb: Run history:
+wandb:            epoch ▁▁▂▂▂▃▃▃▄▄▄▅▅▅▆▆▆▇▇▇██
+wandb:   time/elapsed_h ▁▁▂▂▂▃▃▃▄▄▄▅▅▅▆▆▆▇▇▇██
+wandb:     time/gen_sec ▄▃▅▆▇▅▇▃▆▄▅▃▂▁▃▃▆█▆▆▅▃
+wandb:    time/step_sec ▄▃▅▆▇▄█▃▆▄▄▃▂▁▃▂▆█▆▆▅▃
+wandb:   time/train_sec ▅▁▅▅▅▄█▅▇▅▄▃▃▄▃▃▇▇▆▇▇▄
+wandb:  train/grad_norm ▂▂▁▁█▁▁▁▁▁▁▁▂▁▂▁▁▁▁▁▁▁
+wandb: train/kl_forward ▄▄▃▄█▃▂▂▃▂▁▄▂▃▃▂▁▃▂▁▂▁
+wandb:    train/kl_loss ▄▄▃▄█▃▂▂▃▂▁▄▂▃▃▂▁▃▂▁▂▁
+wandb: train/kl_reverse █▇▆█▇▆▃▄▄▂▂▇▆▆▄▃▁▄▂▂▂▁
+wandb:         train/lr ▁▂▃▃▄▅▆▆▇██████▇▇▇▇▆▆▆
+wandb:               +3 ...
+wandb: 
+wandb: Run summary:
+wandb:            epoch 1
+wandb:   time/elapsed_h 3.17113
+wandb:     time/gen_sec 330.47892
+wandb:    time/step_sec 475.09034
+wandb:   time/train_sec 144.5657
+wandb:  train/grad_norm 0.14529
+wandb: train/kl_forward 0.07351
+wandb:    train/kl_loss 0.07351
+wandb: train/kl_reverse 0.08091
+wandb:         train/lr 7e-05
+wandb:               +3 ...
+wandb: 
+wandb: 🚀 View run lab2-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise0.5_s42 at: https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning/runs/9ae0ab4a
+wandb: ⭐️ View project at: https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261205_010836-9ae0ab4a/logs
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796444352.986700     348 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.13s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.19it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.13it/s]
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from WANDB_API_KEY.
+wandb: Currently logged in as: baokin91ltri (baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Using an existing wandb-core service via WANDB_SERVICE.
+wandb: Tracking run with wandb version 0.28.1
+wandb: Run data is saved locally in /kaggle/working/distillation_enables_continual_learning_hcmus/wandb/run-20261205_041920-xnb1z737
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise0.5_s42-epoch1
+wandb: ⭐️ View project at https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning
+wandb: 🚀 View run at https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning/runs/xnb1z737
+eval science:   0%|          | 0/32 [00:00<?, ?it/s]eval science:   3%|▎         | 1/32 [06:42<3:28:11, 402.94s/it]eval science:   6%|▋         | 2/32 [11:28<2:47:04, 334.16s/it]eval science:   9%|▉         | 3/32 [18:19<2:58:22, 369.04s/it]eval science:  12%|█▎        | 4/32 [23:16<2:38:52, 340.45s/it]eval science:  16%|█▌        | 5/32 [30:14<2:45:50, 368.53s/it]eval science:  19%|█▉        | 6/32 [33:34<2:14:52, 311.27s/it]eval science:  22%|██▏       | 7/32 [40:52<2:26:54, 352.59s/it]eval science:  25%|██▌       | 8/32 [46:26<2:18:44, 346.84s/it]eval science:  28%|██▊       | 9/32 [50:41<2:01:55, 318.07s/it]eval science:  31%|███▏      | 10/32 [57:15<2:05:15, 341.61s/it]eval science:  34%|███▍      | 11/32 [1:01:57<1:53:09, 323.29s/it]eval science:  38%|███▊      | 12/32 [1:07:41<1:49:50, 329.51s/it]eval science:  41%|████      | 13/32 [1:12:17<1:39:13, 313.33s/it]eval science:  44%|████▍     | 14/32 [1:17:10<1:32:11, 307.32s/it]eval science:  47%|████▋     | 15/32 [1:21:34<1:23:19, 294.10s/it]eval science:  50%|█████     | 16/32 [1:25:25<1:13:20, 275.02s/it]eval science:  53%|█████▎    | 17/32 [1:31:32<1:15:42, 302.83s/it]eval science:  56%|█████▋    | 18/32 [1:36:55<1:12:02, 308.77s/it]eval science:  59%|█████▉    | 19/32 [1:41:25<1:04:21, 297.08s/it]eval science:  62%|██████▎   | 20/32 [1:45:01<54:33, 272.80s/it]  eval science:  66%|██████▌   | 21/32 [1:48:55<47:53, 261.26s/it]eval science:  69%|██████▉   | 22/32 [1:54:14<46:24, 278.47s/it]eval science:  72%|███████▏  | 23/32 [1:58:50<41:40, 277.88s/it]eval science:  75%|███████▌  | 24/32 [2:03:39<37:29, 281.22s/it]eval science:  78%|███████▊  | 25/32 [2:09:48<35:52, 307.49s/it]eval science:  81%|████████▏ | 26/32 [2:14:54<30:41, 306.97s/it]eval science:  84%|████████▍ | 27/32 [2:20:11<25:49, 309.92s/it]eval science:  88%|████████▊ | 28/32 [2:26:59<22:37, 339.35s/it]eval science:  91%|█████████ | 29/32 [2:34:37<18:44, 374.95s/it]eval science:  94%|█████████▍| 30/32 [2:38:19<10:58, 329.11s/it]eval science:  97%|█████████▋| 31/32 [2:43:01<05:15, 315.05s/it]eval science: 100%|██████████| 32/32 [2:48:42<00:00, 322.92s/it]eval science: 100%|██████████| 32/32 [2:48:42<00:00, 316.34s/it]
+wandb: uploading artifact run-xnb1z737-evalsamples-duz_Zw; updating run metadata
+wandb: uploading artifact run-xnb1z737-evalsamples-duz_Zw
+wandb: 
+wandb: Run history:
+wandb:                  eval/acc ▁
+wandb: eval/mean_response_tokens ▁
+wandb:                    eval/n ▁
+wandb:        eval/truncated_pct ▁
+wandb:        paper_cmp/delta_pp ▁
+wandb:            paper_cmp/ours ▁
+wandb:           paper_cmp/paper ▁
+wandb:     paper_cmp/rel_dev_pct ▁
+wandb: 
+wandb: Run summary:
+wandb:                  eval/acc 33.72781
+wandb: eval/mean_response_tokens 493.23077
+wandb:                    eval/n 507
+wandb:        eval/truncated_pct 0.98619
+wandb:        paper_cmp/delta_pp -36.47219
+wandb:            paper_cmp/ours 33.72781
+wandb:           paper_cmp/paper 70.2
+wandb:     paper_cmp/rel_dev_pct -51.95469
+wandb: 
+wandb: 🚀 View run lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise0.5_s42-epoch1 at: https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning/runs/xnb1z737
+wandb: ⭐️ View project at: https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning
+wandb: Synced 5 W&B file(s), 1 media file(s), 2 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261205_041920-xnb1z737/logs
+{
+  "metrics": {
+    "acc": 33.72781065088758,
+    "truncated_pct": 0.9861932938856016,
+    "mean_response_tokens": 493.2307692307692,
+    "n": 507
+  },
+  "paper_cmp": {
+    "paper": 70.2,
+    "ours": 33.72781065088758,
+    "delta_pp": -36.472189349112426,
+    "rel_dev_pct": -51.95468568249633
+  }
+}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796454495.958814     459 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:04<00:04,  4.68s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:07<00:00,  3.64s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:07<00:00,  3.79s/it]
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from WANDB_API_KEY.
+wandb: Currently logged in as: baokin91ltri (baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Using an existing wandb-core service via WANDB_SERVICE.
+wandb: Tracking run with wandb version 0.28.1
+wandb: Run data is saved locally in /kaggle/working/distillation_enables_continual_learning_hcmus/wandb/run-20261205_070831-hegottsl
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run lab2-sft_science_Qwen2.5-3B-Instruct_n352_noise0.5_s42
+wandb: ⭐️ View project at https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning
+wandb: 🚀 View run at https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning/runs/hegottsl
+`use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+/usr/local/lib/python3.13/dist-packages/torch/_dynamo/eval_frame.py:1263: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. Starting in PyTorch 2.9, calling checkpoint without use_reentrant will raise an exception. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+[ep 1 step 1/22] nll=1.3881
+[ep 1 step 2/22] nll=1.4931
+[ep 1 step 3/22] nll=1.8154
+[ep 1 step 4/22] nll=1.4164
+[ep 1 step 5/22] nll=1.7509
+[ep 1 step 6/22] nll=1.4368
+[ep 1 step 7/22] nll=1.6697
+[ep 1 step 8/22] nll=1.5033
+[ep 1 step 9/22] nll=1.5242
+[ep 1 step 10/22] nll=1.5772
+[ep 1 step 11/22] nll=1.5475
+[ep 1 step 12/22] nll=1.7301
+[ep 1 step 13/22] nll=1.5490
+[ep 1 step 14/22] nll=1.5563
+[ep 1 step 15/22] nll=1.4058
+[ep 1 step 16/22] nll=1.8015
+[ep 1 step 17/22] nll=1.5958
+[ep 1 step 18/22] nll=1.7919
+[ep 1 step 19/22] nll=1.5170
+[ep 1 step 20/22] nll=1.2703
+[ep 1 step 21/22] nll=1.7773
+[ep 1 step 22/22] nll=1.3942
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: 
+wandb: Run history:
+wandb:           epoch ▁▁▂▂▂▃▃▃▄▄▄▅▅▅▆▆▆▇▇▇██
+wandb:  time/elapsed_h ▁▁▂▂▂▃▃▃▄▄▄▅▅▅▆▆▆▇▇▇██
+wandb:   time/step_sec █▁▆▇▆▃█▅▇▆▃▄▆▇▅▄▆▇▅▆▇▃
+wandb: train/grad_norm ▆█▆▂▃▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:        train/lr ▂▂▃▄▅▅▆▇▇███▇▆▅▅▄▃▂▁▁▁
+wandb:  train/sft_loss ▃▄█▃▇▃▆▄▄▅▅▇▅▅▃█▅█▄▁█▃
+wandb: 
+wandb: Run summary:
+wandb:           epoch 1
+wandb:  time/elapsed_h 0.56626
+wandb:   time/step_sec 84.70441
+wandb: train/grad_norm 0.37071
+wandb:        train/lr 0
+wandb:  train/sft_loss 1.39419
+wandb: 
+wandb: 🚀 View run lab2-sft_science_Qwen2.5-3B-Instruct_n352_noise0.5_s42 at: https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning/runs/hegottsl
+wandb: ⭐️ View project at: https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261205_070831-hegottsl/logs
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796456565.229697     529 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.08s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.24it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.18it/s]
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from WANDB_API_KEY.
+wandb: Currently logged in as: baokin91ltri (baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Using an existing wandb-core service via WANDB_SERVICE.
+wandb: Tracking run with wandb version 0.28.1
+wandb: Run data is saved locally in /kaggle/working/distillation_enables_continual_learning_hcmus/wandb/run-20261205_074251-jdc0dd21
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run lab2-test-sft_science_Qwen2.5-3B-Instruct_n352_noise0.5_s42-epoch1
+wandb: ⭐️ View project at https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning
+wandb: 🚀 View run at https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning/runs/jdc0dd21
+eval science:   0%|          | 0/32 [00:00<?, ?it/s]eval science:   3%|▎         | 1/32 [02:58<1:32:24, 178.85s/it]eval science:   6%|▋         | 2/32 [07:25<1:55:17, 230.59s/it]eval science:   9%|▉         | 3/32 [11:26<1:53:37, 235.10s/it]eval science:  12%|█▎        | 4/32 [15:00<1:45:54, 226.96s/it]eval science:  16%|█▌        | 5/32 [18:59<1:44:06, 231.36s/it]eval science:  19%|█▉        | 6/32 [21:40<1:29:50, 207.32s/it]eval science:  22%|██▏       | 7/32 [27:18<1:44:15, 250.21s/it]eval science:  25%|██▌       | 8/32 [30:48<1:34:55, 237.31s/it]eval science:  28%|██▊       | 9/32 [34:50<1:31:32, 238.78s/it]eval science:  31%|███▏      | 10/32 [37:52<1:21:07, 221.23s/it]eval science:  34%|███▍      | 11/32 [41:05<1:14:25, 212.65s/it]eval science:  38%|███▊      | 12/32 [44:11<1:08:08, 204.41s/it]eval science:  41%|████      | 13/32 [46:20<57:30, 181.59s/it]  eval science:  44%|████▍     | 14/32 [52:46<1:13:02, 243.46s/it]eval science:  47%|████▋     | 15/32 [57:55<1:14:33, 263.15s/it]eval science:  50%|█████     | 16/32 [59:59<58:58, 221.15s/it]  eval science:  53%|█████▎    | 17/32 [1:06:06<1:06:18, 265.22s/it]eval science:  56%|█████▋    | 18/32 [1:08:15<52:18, 224.17s/it]  eval science:  59%|█████▉    | 19/32 [1:11:56<48:21, 223.22s/it]eval science:  62%|██████▎   | 20/32 [1:14:23<40:02, 200.18s/it]eval science:  66%|██████▌   | 21/32 [1:17:25<35:42, 194.73s/it]eval science:  69%|██████▉   | 22/32 [1:24:17<43:21, 260.15s/it]eval science:  72%|███████▏  | 23/32 [1:27:31<36:01, 240.12s/it]eval science:  75%|███████▌  | 24/32 [1:30:02<28:26, 213.33s/it]eval science:  78%|███████▊  | 25/32 [1:33:28<24:39, 211.36s/it]eval science:  81%|████████▏ | 26/32 [1:36:00<19:20, 193.39s/it]eval science:  84%|████████▍ | 27/32 [1:40:37<18:12, 218.49s/it]eval science:  88%|████████▊ | 28/32 [1:44:32<14:54, 223.59s/it]eval science:  91%|█████████ | 29/32 [1:48:29<11:22, 227.44s/it]eval science:  94%|█████████▍| 30/32 [1:51:42<07:14, 217.21s/it]eval science:  97%|█████████▋| 31/32 [1:54:02<03:14, 194.07s/it]eval science: 100%|██████████| 32/32 [2:00:04<00:00, 244.32s/it]eval science: 100%|██████████| 32/32 [2:00:04<00:00, 225.13s/it]
+wandb: uploading artifact run-jdc0dd21-evalsamples-QLT3Ug; updating run metadata
+wandb: uploading artifact run-jdc0dd21-evalsamples-QLT3Ug
+wandb: 
+wandb: Run history:
+wandb:                  eval/acc ▁
+wandb: eval/mean_response_tokens ▁
+wandb:                    eval/n ▁
+wandb:        eval/truncated_pct ▁
+wandb:        paper_cmp/delta_pp ▁
+wandb:            paper_cmp/ours ▁
+wandb:           paper_cmp/paper ▁
+wandb:     paper_cmp/rel_dev_pct ▁
+wandb: 
+wandb: Run summary:
+wandb:                  eval/acc 32.74162
+wandb: eval/mean_response_tokens 321.04339
+wandb:                    eval/n 507
+wandb:        eval/truncated_pct 0.78895
+wandb:        paper_cmp/delta_pp -33.45838
+wandb:            paper_cmp/ours 32.74162
+wandb:           paper_cmp/paper 66.2
+wandb:     paper_cmp/rel_dev_pct -50.54136
+wandb: 
+wandb: 🚀 View run lab2-test-sft_science_Qwen2.5-3B-Instruct_n352_noise0.5_s42-epoch1 at: https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning/runs/jdc0dd21
+wandb: ⭐️ View project at: https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning
+wandb: Synced 5 W&B file(s), 1 media file(s), 2 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261205_074251-jdc0dd21/logs
+{
+  "metrics": {
+    "acc": 32.74161735700197,
+    "truncated_pct": 0.7889546351084813,
+    "mean_response_tokens": 321.043392504931,
+    "n": 507
+  },
+  "paper_cmp": {
+    "paper": 66.2,
+    "ours": 32.74161735700197,
+    "delta_pp": -33.45838264299803,
+    "rel_dev_pct": -50.54136350906047
+  }
+}

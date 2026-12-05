@@ -63,11 +63,12 @@ def train_sft(args: argparse.Namespace) -> None:
     set_seed(args.seed)
     model_short = args.model_name.split("/")[-1]
     n = args.max_train if args.max_train else "all"
-    out_dir = os.path.join(args.output_dir, f"sft_{args.task}_{model_short}_n{n}_s{args.seed}")
+    noise = f"_noise{args.demo_noise:g}" if args.demo_noise > 0 else ""
+    out_dir = os.path.join(args.output_dir, f"sft_{args.task}_{model_short}_n{n}{noise}_s{args.seed}")
 
     train, _, _ = get_dataset(
         args.task, max_train=args.max_train, data_seed=args.data_seed,
-        source=args.data_source, hf_dataset=args.hf_dataset,
+        source=args.data_source, hf_dataset=args.hf_dataset, demo_noise=args.demo_noise,
     )
     model, tokenizer = load_model_and_tokenizer(args.model_name, args.quant_bits, for_training=True)
     model = get_peft_model(model, LoraConfig(
@@ -83,9 +84,11 @@ def train_sft(args: argparse.Namespace) -> None:
         project=os.environ.get("WANDB_PROJECT", "sdft-continual-learning"),
         name=args.run_name or os.path.basename(out_dir),
         config={**vars(args), "n_train": len(train),
+                "n_demo_corrupted": sum(bool(ex.get("demo_corrupted")) for ex in train),
                 "data_source_resolved": resolve_source(args.data_source, args.hf_dataset),
                 "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"},
-        tags=["lab1", "sft", args.task, model_short] + args.tags,
+        tags=[args.lab, "sft", args.task, model_short]
+        + ([f"noise-{args.demo_noise:g}"] if args.demo_noise > 0 else []) + args.tags,
     )
     model.train()
     global_step, start = 0, time.time()
@@ -140,4 +143,7 @@ if __name__ == "__main__":
     p.add_argument("--output_dir", default="./checkpoints")
     p.add_argument("--run_name", default=None)
     p.add_argument("--tags", nargs="*", default=[])
+    p.add_argument("--demo_noise", type=float, default=0.0,
+                   help="Fraction of demonstrations (SFT targets) swapped for another question's (Lab 2, E5)")
+    p.add_argument("--lab", default="lab1", help="W&B tag that separates the two labs")
     train_sft(p.parse_args())

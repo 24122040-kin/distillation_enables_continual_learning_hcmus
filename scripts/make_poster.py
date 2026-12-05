@@ -26,7 +26,7 @@ from pptx.enum.shapes import MSO_SHAPE  # noqa: E402
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN  # noqa: E402
 from pptx.util import Mm, Pt  # noqa: E402
 
-from lab2_results import collect, h1_note, paired, poster_tables  # noqa: E402  (same folder)
+from lab2_results import collect, h1_note, h2_note, paired, poster_tables  # noqa: E402  (same folder)
 
 GITHUB = "https://github.com/24122040-kin/distillation_enables_continual_learning_hcmus"
 WANDB = "https://wandb.ai/baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning"
@@ -110,17 +110,17 @@ def teacher_gap(out, lab2_dir="results/lab2"):
         ("7B · Science", 92.5, 4.7, 0.2, 9.1, BLUE),
         ("7B · Tool Use", 55.9, -1.0, -10.3, 9.3, ORANGE),
     ]
-    fig, ax = plt.subplots(figsize=(7.4, 3.25))
+    fig, ax = plt.subplots(figsize=(7.4, 2.55))
     ax.axhline(0, color=GRAY, lw=1.2, zorder=1)
     for lab, x, y, lo, hi, c in pts:
         ax.errorbar(x, y, yerr=[[y - lo], [hi - y]], fmt="o", ms=11, color=c, ecolor=c, elinewidth=2.2,
                     capsize=6, zorder=3)
     # Labels are offset in points from their marker, so they stay put when Lab 2 widens the x axis.
     off = dict(textcoords="offset points", fontsize=13)
-    ax.annotate("7B · Tool Use\n−1.0 pp (p = 1.00)", (55.9, -1.0), xytext=(10, -62), color=ORANGE, **off)
+    ax.annotate("7B · Tool Use\n−1.0 pp (p = 1.00)", (55.9, -1.0), xytext=(10, -44), color=ORANGE, **off)
     ax.annotate("7B · Science\n+4.7 pp (p = 0.047)", (92.5, 4.7), xytext=(-150, 18), color=BLUE,
                 arrowprops=dict(arrowstyle="-", color=BLUE, lw=1), **off)
-    ax.annotate("3B · Science\n+2.6 pp (n.s.)", (89.6, 2.6), xytext=(-12, -78), color=BLUE, ha="right",
+    ax.annotate("3B · Science\n+2.6 pp (n.s.)", (89.6, 2.6), xytext=(-12, -56), color=BLUE, ha="right",
                 arrowprops=dict(arrowstyle="-", color=BLUE, lw=1), **off)
     ax.plot(100, 7.4, "D", ms=10, mfc="white", mec=INK2, mew=2, zorder=3)
     ax.annotate("Paper · Tool\n(teacher 100 %)", (100, 7.4), xytext=(-8, 16), fontsize=12, color=INK2, ha="center",
@@ -415,16 +415,16 @@ def build(out, lab2_dir="results/lab2"):
         ], size=14.5, accent=ORANGE, spacing=1.04, space_after=3)
 
     def h1_exp(x, y):
-        picture(s, A("h1_toy_kl"), x + 15, y - 1, w=150)
+        picture(s, A("h1_toy_kl"), x + 28, y - 1, w=124)
         f, r = toy["forward"], toy["reverse"]
-        text(s, x, y + 61, 180, 12,
+        text(s, x, y + 50.5, 180, 12,
              f"Minh hoạ số (CPU, không phải LLM): teacher 2 mode, student 1 mode. Nghiệm forward đặt "
              f"[[{f['valley']:.0f} %]] xác suất vào vùng teacher gần như loại bỏ; nghiệm reverse: "
              f"[[{r['valley']:.1f} %]].", size=13.5, accent=ORANGE, spacing=1.03)
-        text(s, x, y + 74.5, 180, 6, "Lab 2 (lab2_pair): Qwen2.5-3B, Science, chỉ đổi --kl_mode",
+        text(s, x, y + 63, 180, 6, "Lab 2 (lab2_pair): Qwen2.5-3B, Science, chỉ đổi --kl_mode",
              size=14.5, color=INK, bold=True)
-        table(s, x, y + 82, 180, LAB2_H1, col_w=[66, 36, 38, 40], row_h=6.6, size=13, accent=ORANGE)
-        text(s, x, y + 116.5, 180, 10, h1_note(lab2_dir), size=12, color=INK2)
+        table(s, x, y + 70, 180, LAB2_H1, col_w=[66, 36, 38, 40], row_h=7.6, size=13, accent=ORANGE)
+        text(s, x, y + 115.5, 180, 10, h1_note(lab2_dir), size=12, color=INK2)
 
     def h2_theory(x, y):
         text(s, x, y, 180, 6, "Giả định In-Context (Eq. 4) cần điều kiện Optimality (§3.2):",
@@ -444,19 +444,21 @@ def build(out, lab2_dir="results/lab2"):
             ("Paper chỉ kiểm điều kiện này ở **một** mô hình (7B) trên **một** tập (ToolAlpaca, teacher 100 %, "
              "đọc tay 50 mẫu). Demo nhiễu, sai, lệch định dạng thì [[chưa được xét]].", {"bullet": "▸"}),
         ], size=14.5, accent=GREEN, spacing=1.04, space_after=3)
-        text(s, x, y + 112, 180, 12, "Dự đoán kiểm chứng được: khi độ chính xác teacher giảm, SDFT − SFT giảm "
-             "theo, tới 0 hoặc âm.", size=14.5, color=GREEN, bold=True, spacing=1.03)
+        text(s, x, y + 112, 180, 18, "Dự đoán kiểm chứng được: khi độ chính xác teacher giảm, SDFT − SFT giảm "
+             "theo, tới 0 hoặc âm. Lab 2 xác nhận nửa đầu (SDFT giảm theo teacher) và bác nửa sau.",
+             size=14.5, color=GREEN, bold=True, spacing=1.03)
 
     def h2_exp(x, y):
         text(s, x, y, 180, 6, "Lab 1 (quan sát, 3 cấu hình):", size=14.5, color=INK, bold=True)
         picture(s, A("h2_teacher_gap"), x + 15, y + 6, w=150)
-        text(s, x, y + 73.5, 180, 10,
+        text(s, x, y + 58.5, 180, 10,
              "Teacher Tool Use của nhóm chỉ đạt [[55.9 %]] (paper: 100 %) và lợi thế của SDFT biến mất. "
              "Thanh lỗi: bootstrap cặp 95 %. W&B: 4px6nl5i, 5ovyo04j, zeqs4yqw, sv8cpi0m.",
              size=13, accent=GREEN, spacing=1.03)
-        text(s, x, y + 85, 180, 6, "Lab 2 (có kiểm soát): tráo tỉ lệ p demo sang câu khác, 3B Science",
+        text(s, x, y + 70, 180, 6, "Lab 2 (có kiểm soát): tráo tỉ lệ p demo sang câu khác, 3B Science",
              size=14.5, color=INK, bold=True)
-        table(s, x, y + 92, 180, LAB2_H2, col_w=[40, 35, 35, 35, 35], row_h=6.3, size=13, accent=GREEN)
+        table(s, x, y + 77, 180, LAB2_H2, col_w=[40, 35, 35, 35, 35], row_h=7.5, size=12, accent=GREEN)
+        text(s, x, y + 110.3, 180, 14, h2_note(lab2_dir), size=12, color=INK2, accent=GREEN, spacing=1.0)
 
     limitation(193, 1, ORANGE, TINT["orange"],
                "Chứng minh “SDFT ≡ Inverse RL” dành cho reverse KL, còn mọi kết quả của paper chạy bằng "
@@ -476,8 +478,9 @@ def build(out, lab2_dir="results/lab2"):
          "hoặc dựng lý thuyết cho thứ đang chạy: forward KL on-policy là DAgger với nhãn mềm, có cận sai số "
          "O(Tε) thay vì O(T²ε) của SFT [3]."),
         (GREEN, "Hướng 2 ← Hạn chế 2: teacher có kiểm soát chất lượng",
-         "Đo độ chính xác teacher-có-demo trước khi train như một bước chẩn đoán; chỉ chưng cất trên mẫu teacher "
-         "trả lời đúng (đáp án đã có sẵn), hoặc trộn loss SFT trên c với trọng số theo độ tin cậy của teacher."),
+         "Đo độ chính xác teacher-có-demo trước khi train như bước chẩn đoán; chỉ chưng cất trên mẫu teacher "
+         "trả lời đúng, hoặc trộn loss SFT theo độ tin cậy của teacher. Kiểm lại Hạn chế 2 sạch hơn: làm yếu "
+         "teacher nhưng giữ demo đúng."),
     ]
     for i, (c, head, body) in enumerate(fut):
         fx = 14 + i * 199

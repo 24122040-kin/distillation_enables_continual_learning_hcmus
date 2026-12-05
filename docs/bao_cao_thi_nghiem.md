@@ -1,6 +1,6 @@
 # Báo cáo thí nghiệm của nhóm 4: SDFT, từ Lab 1 đến Lab 2
 
-*Cập nhật 05/12/2026, sau khi có kết quả Lab 2 cho Hạn chế 1. Mọi con số ở đây lấy từ `results/` (một file JSON cho mỗi lần đánh giá, có đủ từng câu trả lời) và từ W&B project `sdft-continual-learning`.*
+*Cập nhật tối 05/12/2026, sau khi có kết quả Lab 2 cho Hạn chế 1 và `lab2_e5` cho Hạn chế 2. Mọi con số ở đây lấy từ `results/` (một file JSON cho mỗi lần đánh giá, có đủ từng câu trả lời) và từ W&B project `sdft-continual-learning`.*
 
 Tài liệu này dùng để đọc hiểu trước khi bảo vệ poster. Tài liệu gồm 4 phần:
 
@@ -51,11 +51,11 @@ Nếu muốn poster cân bằng hơn, có thể nói rõ hơn kết quả tái h
 |---|---|
 | 3 điểm mạnh có bằng chứng | ✅ S1, S2, S3, mỗi điểm có số và run W&B |
 | 2 hạn chế lý thuyết | ✅ H1 (lý thuyết reverse KL ≠ thực tế forward KL), H2 (SDFT bị chặn bởi chất lượng teacher) |
-| Mỗi hạn chế có bằng chứng thực nghiệm | H1: ✅ **đã có** thí nghiệm trên LLM (mục 2.2). H2: ⏳ có bằng chứng quan sát từ Lab 1; thí nghiệm có kiểm soát (`lab2_teacher`, `lab2_e5`) đang chạy |
+| Mỗi hạn chế có bằng chứng thực nghiệm | H1: ✅ **đã có** thí nghiệm trên LLM (mục 2.2). H2: ✅ `lab2_e5` xong (mục 2.3): **xác nhận nửa đầu, bác nửa sau** của dự đoán; ⏳ `lab2_teacher` đang chạy |
 | 2 hướng phát triển gắn với 2 hạn chế | ✅ Hướng 1 ← H1, Hướng 2 ← H2 |
-| Số của nhóm có run W&B | ✅ Lab 1; ✅ Lab 2 phần H1 (tag `lab2`); ⏳ Lab 2 phần H2 |
+| Số của nhóm có run W&B | ✅ Lab 1; ✅ Lab 2 phần H1 và SFT/SDFT của H2 (tag `lab2`); ⏳ teacher của H2 |
 
-Việc còn lại: điền số H2 khi hai job đang chạy xong, và điền 2 ô KL của bảng H1 khi có file CSV xuất từ W&B.
+Việc còn lại: điền độ chính xác teacher ở p = 0,5 và 1 khi `lab2_teacher` xong (để đặt các điểm Lab 2 lên hình H2), và điền 2 ô KL của bảng H1 khi có file CSV xuất từ W&B.
 
 ---
 
@@ -68,8 +68,8 @@ Tất cả chạy trên Qwen2.5-3B, task Science, đúng cấu hình run 3B củ
 | Job | Kiểm chứng | Nội dung | Trạng thái |
 |---|---|---|---|
 | `lab2_pair "sdft:forward:0" "sdft:reverse:0"` | **H1** | SDFT train bằng forward KL và bằng reverse KL; mỗi run ghi **cả hai** chiều KL | ✅ Xong. Kết quả ở mục 2.2 |
-| `lab2_teacher` | **H2, bước 1** | Độ chính xác teacher (3B và 7B) khi tráo tỉ lệ p = 0 / 0,5 / 1 demo sang demo của câu khác | ⏳ Đang chạy (tài khoản A) |
-| `lab2_e5` | **H2, bước 2** | SDFT và SFT với p = 0,5 và p = 1 | ⏳ Đang chạy (tài khoản B), dự kiến xong ~17:30–18:00 |
+| `lab2_teacher` | **H2, bước 1** | Độ chính xác teacher (3B và 7B) khi tráo tỉ lệ p = 0 / 0,5 / 1 demo sang demo của câu khác | ⏳ Đang chạy (tài khoản A). Cả 3B lẫn 7B mất khoảng 6–7 giờ; 3 run 3B là phần cần cho poster |
+| `lab2_e5` | **H2, bước 2** | SDFT và SFT với p = 0,5 và p = 1 | ✅ Xong (Kin push lên `feat/lab2`, commit `9ce78bd`). Kết quả ở mục 2.3 |
 
 Do quota GPU, phần H1 chạy **bản rút gọn** `lab2_pair` thay cho `lab2_e4`, nên không có số prior và không có run SFT mới. Số SFT dùng lại từ Lab 1 (3B, 34,7 %, cùng cấu hình). Số liệu nằm ở `results/lab2/`, và `results/lab2/summary_lab2.md` được sinh lại bằng lệnh `python scripts/lab2_results.py`.
 
@@ -113,13 +113,30 @@ Do quota GPU, phần H1 chạy **bản rút gọn** `lab2_pair` thay cho `lab2_e
 
 Còn thiếu: đường đầy đủ của **chiều KL không được train** (KL_rev của run forward và KL_fwd của run reverse) chỉ có trên W&B. Khi Kin xuất 2 file CSV, `scripts/lab2_results.py` sẽ tự điền 2 ô "chờ W&B" trên poster. Biểu đồ dạng sparkline trong log cho thấy KL_rev của run forward **cũng giảm dần**. Nghĩa là train bằng forward KL vẫn kéo mục tiêu của lý thuyết đi xuống, nhưng phải chờ số chính xác mới kết luận được.
 
-### 2.3 Hạn chế 2: cách đọc khi có kết quả
+### 2.3 Kết quả Hạn chế 2: khi demo, tức teacher, kém đi
 
-Khi `lab2_teacher` và `lab2_e5` xong, poster có bảng p = 0 / 0,5 / 1 và hình "độ chính xác teacher → SDFT − SFT" có thêm các điểm Lab 2.
+**Câu hỏi.** SDFT học từ chính mô hình có demo trong ngữ cảnh (teacher), còn SFT học thẳng từ demo. Nếu teacher kém đi thì SDFT có mất lợi thế so với SFT không? Cách làm teacher kém đi: tráo một tỉ lệ p demo sang demo của **câu khác**, ở cả tập train lẫn val. Mọi thứ khác giữ nguyên như run 3B của Lab 1.
 
-- **Bước 1 (teacher):** khi p tăng, độ chính xác teacher phải **giảm** (demo sai câu thì không giúp, thậm chí gây hại). `acc_clean` và `acc_corrupted` cho biết teacher còn trả lời đúng được bao nhiêu khi demo sai.
-- **Bước 2 (SDFT so với SFT):** Hạn chế 2 được ủng hộ nếu **SDFT − SFT giảm khi teacher kém đi**, về 0 hoặc âm.
-- **Một kết quả có thể xảy ra:** SFT cũng giảm mạnh, vì SFT học thẳng demo sai. Khi đó so sánh vẫn có giá trị, nhưng phải đọc theo hướng "phương pháp nào bền hơn trước demo nhiễu". Nếu SDFT bền hơn SFT, đó là một **điểm mạnh** của SDFT, cũng ghi được lên poster.
+**Độ chính xác trên tập test** (507 câu, 352 mẫu train, seed 42; p = 0 là run Lab 1):
+
+| p (demo bị tráo) | SFT | SDFT | SDFT − SFT | Bootstrap 95 % | McNemar p |
+|---|---|---|---|---|---|
+| 0 (Lab 1) | 34,7 % | 37,3 % | +2,6 pp | [−2,4; +7,5] | 0,35 |
+| 0,5 | 32,7 % | 33,7 % | +1,0 pp | [−4,3; +6,1] | 0,77 |
+| 1 | **25,0 %** | 32,7 % | **+7,7 pp** | [+2,4; +13,0] | **0,006** |
+
+Mô hình base 3B chưa train đạt 27,8 %. So với p = 0: SDFT ở p = 1 giảm 4,5 pp (p = 0,08); SFT ở p = 1 giảm 9,7 pp (p < 0,001). Độ chính xác teacher ở p = 0,5 và 1 sẽ có khi `lab2_teacher` xong.
+
+**Cách đọc (đây là phần cần nắm kỹ nhất):**
+
+1. **Nửa đầu của Hạn chế 2 được xác nhận.** SDFT giảm dần khi demo kém đi: 37,3 → 33,7 → 32,7. SDFT đúng là bị chặn bởi chất lượng teacher. Mức giảm ở p = 1 gần ngưỡng ý nghĩa (p = 0,08) và lớn gấp đôi dao động giữa hai lần chạy đã đo (2,2 pp).
+2. **Nửa sau, dự đoán "SDFT − SFT co lại", bị bác.** Khoảng cách không co mà **tăng** lên +7,7 pp, có ý nghĩa thống kê. Lý do: SFT học thẳng lời giải của câu khác nên bị hỏng nặng, còn thấp hơn cả base. SDFT thì vẫn cao hơn base khoảng 5 pp, vì teacher vẫn là chính mô hình, và khi demo sai nó vẫn trả lời bằng kiến thức của mình.
+3. **Vì sao thí nghiệm không kiểm được đúng ý nhóm muốn.** Tráo demo làm hỏng **đồng thời** teacher của SDFT và nhãn của SFT. Hạn chế 2 nói về trường hợp teacher kém **trong khi demo vẫn đúng**, ví dụ Tool Use ở Lab 1: demo đúng, teacher chỉ đạt 55,9 %, và lợi thế của SDFT biến mất (−1,0 pp). Muốn kiểm tra sạch phải làm yếu teacher mà giữ demo đúng, ví dụ dùng mô hình nhỏ hơn làm teacher. Ý này được đưa vào Hướng 2 trên poster.
+4. **Kết quả phụ có giá trị:** SDFT **bền hơn SFT khi demo bị nhiễu**. Paper không xét demo nhiễu, nên đây là một điểm mạnh mới của phương pháp, đo bằng thí nghiệm của nhóm.
+
+**Trên poster:** dòng dự đoán ghi rõ "Lab 2 xác nhận nửa đầu và bác nửa sau", và dưới bảng có một đoạn kết quả sinh tự động từ số liệu (`h2_note` trong `scripts/lab2_results.py`). Báo một dự đoán bị bác là hợp lệ: yêu cầu của đề bài là hạn chế phải kiểm chứng được, và kết quả phải được báo trung thực.
+
+W&B: các run `lab2-sdft_…_noise{0.5,1}_s42`, `lab2-sft_…_noise{0.5,1}_s42` và các run `lab2-test-…` tương ứng, tag `lab2`.
 
 ---
 
@@ -265,7 +282,7 @@ Không loại trừ được hoàn toàn: prompt và bộ so khớp đáp án c�
 - SFT Tool đạt 62,9 %, khớp paper.
 - Paper tự kiểm teacher Tool chỉ bằng cách **đọc tay 50 mẫu**.
 
-Lập luận của H2 không phụ thuộc vào con số 55,9 %. H2 chỉ nói rằng khi teacher kém thì SDFT mất lợi thế, và `lab2_e5` kiểm chứng điều đó bằng cách **chủ động** làm teacher kém đi.
+Lập luận của H2 không phụ thuộc vào con số 55,9 %. H2 nói rằng SDFT chỉ giỏi bằng teacher của nó. `lab2_e5` chủ động làm teacher kém đi (tráo demo) và thấy SDFT giảm theo (mục 2.3).
 
 **"Bằng chứng cho H1 chỉ là ví dụ đồ chơi?"**
 Không. Minh hoạ số chỉ để giải thích trực quan. Bằng chứng trên LLM là thí nghiệm Lab 2 (mục 2.2): cùng Qwen2.5-3B, cùng 352 mẫu, chỉ đổi forward ↔ reverse. Diễn biến train khác hẳn (reverse có đợt KL ×10 và câu trả lời co còn 1/3), và độ chính xác khác 3,9 pp. Lập luận lý thuyết thì độc lập với thí nghiệm: gradient của forward KL là cross-entropy với nhãn mềm (giống DAgger), không phải policy gradient của phần thưởng r. Chính README của repo tác giả cũng thừa nhận mọi kết quả dùng forward KL.
@@ -275,6 +292,12 @@ Có. Hạn chế 1 không nói forward KL cho kết quả kém. Nó nói **lý t
 
 **"Vì sao run reverse lại mất ổn định?"**
 Reverse KL phạt nặng khi student đặt xác suất vào chỗ teacher cho xác suất thấp, nên nó đẩy student về một vùng hẹp mà teacher chắc chắn (mode-seeking). Ở bước 9–11, student co câu trả lời còn ~160 token, KL tăng vọt, rồi hồi lại. Forward KL thì "phủ" mọi chỗ teacher có xác suất nên ít bị cú sốc này. Đây là giải thích hợp lý, chưa được tách riêng bằng thí nghiệm. Muốn chắc chắn phải chạy thêm seed.
+
+**"Dự đoán của Hạn chế 2 bị bác, vậy Hạn chế 2 sai à?"**
+Không sai, nhưng phải nói chính xác hơn. Hạn chế có hai phần. Phần "SDFT bị chặn bởi teacher" được xác nhận: SDFT giảm từ 37,3 xuống 32,7 khi demo bị tráo hết. Phần "lợi thế SDFT − SFT co lại" bị bác **trong thí nghiệm tráo demo**, vì tráo demo làm SFT hỏng còn nặng hơn (học thẳng lời giải sai, rơi xuống dưới base). Thí nghiệm này không tách được teacher kém với demo sai. Ở trường hợp teacher kém mà demo đúng (Tool Use, Lab 1) thì lợi thế của SDFT đúng là biến mất. Nhóm báo cả hai phần lên poster, và ghi thí nghiệm sạch hơn vào Hướng 2.
+
+**"Vậy SDFT có điểm mạnh nào mà paper chưa nói?"**
+Có: SDFT bền hơn SFT khi demo bị nhiễu. Ở p = 1, SDFT hơn SFT 7,7 pp (p = 0,006). Lý do là SDFT không học thẳng demo mà học từ chính mô hình nhìn thấy demo, nên demo sai chỉ làm teacher kém đi chứ không áp nhãn sai lên student.
 
 **"Sao chọn 2 hạn chế này?"**
 Hai hạn chế này đều là **lý thuyết** (đúng yêu cầu milestone 3). Mỗi cái đánh vào một trụ cột của paper: H1 vào §3.1 (SDFT ≡ IRL), H2 vào §3.2 (giả định In-Context). Và mỗi cái **thiết kế được thí nghiệm** chỉ đổi một nút vặn. Các điểm yếu khác nằm trong README, mỗi điểm kèm bằng chứng: chi phí (sinh rollout chiếm 50–56 % mỗi bước SDFT, nên SDFT tốn ít nhất gấp đôi SFT), lợi thế "ít quên" mất đi khi dùng LoRA, và kết luận Tool Use chỉ dựa trên 97 câu test.

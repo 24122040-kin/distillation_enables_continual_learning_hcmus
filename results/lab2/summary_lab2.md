@@ -4,15 +4,15 @@
 
 - `sdft_forward_0`: 35.1 %, n = 507, `results/lab2/a-lab2-pair/lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_s42-epoch1.json`
 - `sdft_reverse_0`: 39.1 %, n = 507, `results/lab2/a-lab2-pair/lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_reverse_s42-epoch1.json`
-- `sdft_forward_0.5`: missing
-- `sdft_forward_1`: missing
+- `sdft_forward_0.5`: 33.7 %, n = 507, `results/lab2/lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise0.5_s42-epoch1.json`
+- `sdft_forward_1`: 32.7 %, n = 507, `results/lab2/lab2-test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_noise1_s42-epoch1.json`
 - `sft_0`: missing
 - `teacher3B_0`: missing
 - `teacher7B_0`: missing
-- `sft_0.5`: missing
+- `sft_0.5`: 32.7 %, n = 507, `results/lab2/lab2-test-sft_science_Qwen2.5-3B-Instruct_n352_noise0.5_s42-epoch1.json`
 - `teacher3B_0.5`: missing
 - `teacher7B_0.5`: missing
-- `sft_1`: missing
+- `sft_1`: 25.0 %, n = 507, `results/lab2/lab2-test-sft_science_Qwen2.5-3B-Instruct_n352_noise1_s42-epoch1.json`
 - `teacher3B_1`: missing
 - `teacher7B_1`: missing
 - `lab1_sft`: 34.7 %, n = 507, `results/b-tool2/test-sft_science_Qwen2.5-3B-Instruct_n352_s42-epoch1.json`
@@ -27,15 +27,17 @@
 | SDFT reverse (Lab 2) | 39.1 | chờ chạy | 0.19→0.11 |
 | SFT (Lab 1) | 34.7 | — | — |
 
-Kết quả: reverse − forward = +3.9 pp (p = 0.10); chạy lại forward cùng cấu hình lệch -2.2 pp. Reverse mất ổn định ở bước 9–11 (KL ×10). KL: TB 3 bước đầu → 3 bước cuối.
+Kết quả: reverse − forward = +3.9 pp (p = 0.10); chạy lại forward cùng cấu hình lệch −2.2 pp. Reverse mất ổn định ở bước 9–11 (KL ×10). KL: TB 3 bước đầu → 3 bước cuối.
 
 ## Poster table, Limitation 2
 
 | p (demo bị tráo) | Teacher 3B | Teacher 7B | SFT | SDFT |
 |---|---|---|---|---|
 | 0 | 89.6 | 92.5 | 34.7 | 37.3 |
-| 0.5 | chờ chạy | chờ chạy | chờ chạy | chờ chạy |
-| 1 | chờ chạy | chờ chạy | chờ chạy | chờ chạy |
+| 0.5 | chờ chạy | chờ chạy | 32.7 | 33.7 |
+| 1 | chờ chạy | chờ chạy | 25.0 | 32.7 |
+
+Kết quả: SDFT giảm theo teacher (37.3 → 33.7 → 32.7; −4.5 pp, p = 0.08). Dự đoán “SDFT − SFT co lại” **bị bác**: SFT học thẳng demo sai nên tụt mạnh hơn (25.0, dưới base 27.8), khoảng cách **+7.7 pp** (p = 0.006). Tráo demo hỏng cả teacher lẫn nhãn SFT; cần thêm thí nghiệm teacher yếu, demo đúng.
 
 ## Paired tests on the 507 test questions (B − A)
 
@@ -45,12 +47,12 @@ Kết quả: reverse − forward = +3.9 pp (p = 0.10); chạy lại forward cùn
 | L1: SDFT forward, Lab 2 − Lab 1 (same config: run-to-run noise) | -2.2 | [-6.7, +2.4] | 0.390 | 507 |
 | L1: SDFT reverse (Lab 2) − SFT (Lab 1) | +4.3 | [-0.4, +9.1] | 0.088 | 507 |
 | L2: SDFT − SFT, p = 0 (Lab 1) | +2.6 | [-2.4, +7.5] | 0.347 | 507 |
-| L2: SDFT − SFT, p = 0.5 | chờ chạy | | | |
-| L2: SDFT − SFT, p = 1 | chờ chạy | | | |
-| L2: SDFT p = 1 − SDFT p = 0 (Lab 1) | chờ chạy | | | |
-| L2: SFT p = 1 − SFT p = 0 (Lab 1) | chờ chạy | | | |
+| L2: SDFT − SFT, p = 0.5 | +1.0 | [-4.3, +6.1] | 0.766 | 507 |
+| L2: SDFT − SFT, p = 1 | +7.7 | [+2.4, +13.0] | 0.006 | 507 |
+| L2: SDFT p = 1 − SDFT p = 0 (Lab 1) | -4.5 | [-9.5, +0.2] | 0.081 | 507 |
+| L2: SFT p = 1 − SFT p = 0 (Lab 1) | -9.7 | [-14.6, -4.3] | 0.000 | 507 |
 
 ## KL curves (W&B)
 
-- SDFT reverse: run `None`, KL_fwd chờ chạy, KL_rev 0.19→0.11 (22 steps)
-- SDFT forward: run `None`, KL_fwd 0.20→0.11, KL_rev chờ chạy (0 steps)
+- SDFT reverse (from the chain log): KL_fwd chờ chạy, KL_rev 0.19→0.11 (22 steps)
+- SDFT forward (from the chain log): KL_fwd 0.20→0.11, KL_rev chờ chạy (22 steps)

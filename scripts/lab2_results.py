@@ -32,7 +32,7 @@ M3 = "Qwen2.5-3B-Instruct"
 ENTITY_PROJECT = "baokin91ltri-tr-ng-i-h-c-khoa-h-c-t-nhi-n-hqg-hcm/sdft-continual-learning"
 
 # Lab 1, 3B Science (results/summary_21-11.md): used where Lab 2 has no run of its own.
-LAB1 = {"sft": 34.7, "sdft": 37.3, "teacher3b": 89.6, "teacher7b": 92.5}
+LAB1 = {"sft": 34.7, "sdft": 37.3, "teacher3b": 89.6, "teacher7b": 92.5, "base": 27.8}  # 3B Science, Lab 1
 LAB1_FILES = {
     "sft": "results/b-tool2/test-sft_science_Qwen2.5-3B-Instruct_n352_s42-epoch1.json",
     "sdft": "results/b-tool2/test-sdft_science_Qwen2.5-3B-Instruct_n352_ema0.01_forward_s42-epoch1.json",
@@ -248,6 +248,10 @@ def poster_tables(root: str = "results/lab2") -> Tuple[List[List[str]], List[Lis
     return h1, h2
 
 
+def sign(v: float) -> str:
+    return f"{v:+.1f}".replace("-", "−")
+
+
 def h1_note(root: str = "results/lab2") -> str:
     """Line under the Limitation 1 table: the measured result once both SDFT runs exist, else the prediction."""
     r, kl = collect(root), load_kl(root)
@@ -257,7 +261,7 @@ def h1_note(root: str = "results/lab2") -> str:
     noise = paired(r["lab1_sdft"], r["sdft_forward_0"])
     note = f"Kết quả: reverse − forward = {t[0]:+.1f} pp (p = {t[3]:.2f})"
     if noise:
-        note += f"; chạy lại forward cùng cấu hình lệch {noise[0]:+.1f} pp"
+        note += f"; chạy lại forward cùng cấu hình lệch {sign(noise[0])} pp"
     note += "."
     # A training instability: a step whose trained-direction KL exceeds 3x the median of the run.
     for mode in ("reverse", "forward"):
@@ -269,6 +273,27 @@ def h1_note(root: str = "results/lab2") -> str:
                 note += (f" {mode.capitalize()} mất ổn định ở bước {spikes[0]}–{spikes[-1]} "
                          f"(KL ×{max(vals) / med:.0f}).")
     return note + " KL: TB 3 bước đầu → 3 bước cuối."
+
+
+H2_NOTE = "Kết quả: chờ chạy (lab2_e5)."
+
+
+def fmt_p(p: float) -> str:
+    return f"{p:.3f}" if p < 0.01 else f"{p:.2f}"
+
+
+def h2_note(root: str = "results/lab2") -> str:
+    """Line under the Limitation 2 table: what the swapped-demonstration runs show (Lab 1 runs are p = 0)."""
+    r = collect(root)
+    sd0, sf0, sd5, sd1, sf1 = r["lab1_sdft"], r["lab1_sft"], r["sdft_forward_0.5"], r["sdft_forward_1"], r["sft_1"]
+    gap, drop = paired(sf1, sd1), paired(sd0, sd1)
+    if not (gap and drop and sf0):
+        return H2_NOTE
+    chain = " → ".join(f"{e['acc']:.1f}" for e in (sd0, sd5, sd1) if e)
+    return (f"Kết quả: SDFT giảm theo teacher ({chain}; {sign(drop[0])} pp, p = {fmt_p(drop[3])}). Dự đoán "
+            f"“SDFT − SFT co lại” [[bị bác]]: SFT học thẳng demo sai nên tụt mạnh hơn ({sf1['acc']:.1f}, dưới base "
+            f"{LAB1['base']:.1f}), khoảng cách [[{sign(gap[0])} pp]] (p = {fmt_p(gap[3])}). Tráo demo hỏng cả teacher "
+            "lẫn nhãn SFT; cần thêm thí nghiệm teacher yếu, demo đúng.")
 
 
 def canva_ops(h1: List[List[str]], h2: List[List[str]], note: str = H1_NOTE) -> List[Dict]:
@@ -299,7 +324,7 @@ def report(root: str) -> str:
     for k, v in r.items():
         lines.append(f"- `{k}`: " + (f"{v['acc']:.1f} %, n = {v['metrics']['n']}, `{v['file']}`" if v else "missing"))
     lines += ["", "## Poster table, Limitation 1", ""] + md_table(h1) + ["", h1_note(root)]
-    lines += ["", "## Poster table, Limitation 2", ""] + md_table(h2)
+    lines += ["", "## Poster table, Limitation 2", ""] + md_table(h2) + ["", h2_note(root).replace("[[", "**").replace("]]", "**")]
 
     teach = [(k, v["metrics"]) for k, v in r.items() if k.startswith("teacher") and v]
     if teach:
@@ -330,8 +355,10 @@ def report(root: str) -> str:
     if kl:
         lines += ["", "## KL curves (W&B)", ""]
         for mode, c in kl.items():
-            lines.append(f"- SDFT {mode}: run `{c.get('run_id')}`, KL_fwd {first_last(c.get('kl_forward', []))}, "
-                         f"KL_rev {first_last(c.get('kl_reverse', []))} ({len(c.get('kl_reverse', []))} steps)")
+            n = max(len(c.get("kl_forward", [])), len(c.get("kl_reverse", [])))
+            src = f"run `{c['run_id']}`" if c.get("run_id") else "from the chain log"
+            lines.append(f"- SDFT {mode} ({src}): KL_fwd {first_last(c.get('kl_forward', []))}, "
+                         f"KL_rev {first_last(c.get('kl_reverse', []))} ({n} steps)")
     return "\n".join(lines) + "\n"
 
 

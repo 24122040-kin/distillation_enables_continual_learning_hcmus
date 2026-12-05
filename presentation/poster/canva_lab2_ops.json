@@ -8,7 +8,7 @@
  {
   "type": "replace_text",
   "locator_id": "PB82xv05FxX826tB-LBMzLphXYHr3601Y",
-  "text": "Kết quả: reverse − forward = +3.9 pp (p = 0.10); chạy lại forward cùng cấu hình lệch -2.2 pp. Reverse mất ổn định ở bước 9–11 (KL ×10). KL: TB 3 bước đầu → 3 bước cuối."
+  "text": "Kết quả: reverse − forward = +3.9 pp (p = 0.10); chạy lại forward cùng cấu hình lệch −2.2 pp. Reverse mất ổn định ở bước 9–11 (KL ×10). KL: TB 3 bước đầu → 3 bước cuối."
  },
  {
   "type": "replace_text",
@@ -48,11 +48,11 @@
  {
   "type": "replace_text",
   "locator_id": "PB82xv05FxX826tB-LBK9B4SfptbM2lSR",
-  "text": "34.7\nchờ chạy\nchờ chạy"
+  "text": "34.7\n32.7\n25.0"
  },
  {
   "type": "replace_text",
   "locator_id": "PB82xv05FxX826tB-LBMVXK9TSPjvFq1M",
-  "text": "37.3\nchờ chạy\nchờ chạy"
+  "text": "37.3\n33.7\n32.7"
  }
 ]
